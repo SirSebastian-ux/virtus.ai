@@ -5824,6 +5824,7 @@ return (
                     <div className="virtus-scrollbar flex-1 overflow-y-auto overflow-x-hidden p-3">
             <LuxurySidebarNav
               isAdmin={isAdmin}
+              accountId={isAuthenticated?currentUser?.id:null}
               active={luxuryActiveNav}
               onHome={openLuxuryHome}
               onNewChat={() => { openLuxuryHome(); textareaRef.current?.focus(); setLuxuryActiveNav("chat"); }}
@@ -6609,6 +6610,7 @@ if (data.conversation) {
           <div className="virtus-mobile-menu-stack space-y-2 pt-2">
             <LuxurySidebarNav
               isAdmin={isAdmin}
+              accountId={isAuthenticated?currentUser?.id:null}
               active={luxuryActiveNav}
               recentOpen={recentOpen}
               onHome={() => { openLuxuryHome(); setShowMobileMenu(false); }}
