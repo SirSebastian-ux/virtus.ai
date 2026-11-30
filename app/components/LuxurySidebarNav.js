@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import {useEffect,useState} from "react";
 
 function NavIcon({ name }) {
   return (
@@ -14,7 +15,10 @@ function NavIcon({ name }) {
   );
 }
 
-export default function LuxurySidebarNav({ onHome, onNewChat, onLibrary, onTools, onRecent, recentOpen = false, active = "home", isAdmin = false, tools = null }) {
+export default function LuxurySidebarNav({ onHome, onNewChat, onLibrary, onTools, onRecent, recentOpen = false, active = "home", isAdmin = false, tools = null, accountId = null }) {
+  const [notification,setNotification]=useState({account:null,count:0});
+  const pending=notification.account===accountId?notification.count:0;
+  useEffect(()=>{if(!accountId)return;let alive=true,busy=false;const controller=new AbortController();async function refresh(){if(!alive||busy||document.hidden)return;busy=true;try{const r=await fetch("/api/companion/requests?count=1",{cache:"no-store",signal:controller.signal});if(!alive)return;if(r.status===401||r.status===403){setNotification({account:accountId,count:0});return}if(r.ok){const d=await r.json();if(alive)setNotification({account:accountId,count:Number(d.pending)||0})}}catch{}finally{busy=false}}refresh();const timer=setInterval(refresh,5000);window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);return()=>{alive=false;controller.abort();clearInterval(timer);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh)}},[accountId]);
   const links = [
     { id: "home", title: "Home", action: onHome },
     { id: "chat", title: "New Chat", action: onNewChat },
@@ -52,7 +56,7 @@ export default function LuxurySidebarNav({ onHome, onNewChat, onLibrary, onTools
           </svg>
           <span>My Development</span>
         </Link>
-        <Link className="virtus-luxury-nav-link virtus-companionship-nav-link" href="/companion"><NavIcon name="chat"/><span>Virtus AI Companionship</span></Link>
+        <Link className="virtus-luxury-nav-link virtus-companionship-nav-link" href={pending?"/companion?view=requests":"/companion"}><NavIcon name="chat"/><span>Virtus AI Companionship</span>{pending>0&&<span aria-label={pending+" pending incoming requests"} style={{marginLeft:"auto",flexShrink:0,minWidth:20,height:20,padding:"0 5px",display:"inline-flex",alignItems:"center",justifyContent:"center",borderRadius:20,background:"#e4bf76",color:"#09271e",fontSize:11,fontWeight:800}}>{pending>99?"99+":pending}</span>}</Link>
         <Link className="virtus-luxury-nav-link" href="/account">
           <NavIcon name="settings" />
           <span>Settings</span>
