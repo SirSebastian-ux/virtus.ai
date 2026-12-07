@@ -8,7 +8,7 @@ export default async function Page() {
   const { data: { user } } = await supabase.auth.getUser();
   return (
     <Suspense fallback={null}>
-      <HomeClient isAdmin={isAdminUser(user)} />
+      <HomeClient isAdmin={isAdminUser(user)} initiallyAuthenticated={Boolean(user)} />
     </Suspense>
   );
 }

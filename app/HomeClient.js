@@ -2,6 +2,7 @@
 
 import SplashScreen from "./components/SplashScreen";
 import LuxuryWelcome from "./components/LuxuryWelcome";
+import FirstThought from "./components/FirstThought";
 import LuxurySidebarNav from "./components/LuxurySidebarNav";
 import LuxuryFileLibrary from "./components/LuxuryFileLibrary";
 import VirtusPracticeWorkspace from "./components/VirtusPracticeWorkspace";
@@ -17,7 +18,7 @@ import {createClient as createBrowserSupabase} from "@/lib/supabase-browser";
 import { combineRecognitionResults, mergeSpeechCycles, normalizeSpeechText } from "@/lib/virtus-voice-transcript.mjs";
 import { virtusPracticeCategories } from "@/data/virtus-practice-categories";
 
-export default function HomeClient({ isAdmin = false }) {
+export default function HomeClient({ isAdmin = false, initiallyAuthenticated = false }) {
 const [showSplash, setShowSplash] = useState(true);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -44,7 +45,7 @@ const [streamingReply, setStreamingReply] = useState("");
 const [loading, setLoading] = useState(false);
   const [recentConversations, setRecentConversations] = useState([]);
   const [activeChatId, setActiveChatId] = useState("");
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(initiallyAuthenticated);
   const [currentUser, setCurrentUser] = useState(null);
   const [accountAccess, setAccountAccess] = useState(null);
   const [guestAccess, setGuestAccess] = useState(null);
@@ -7297,7 +7298,11 @@ setRegenerating(true);
       </div>
     </div>
   ) : (
-    <LuxuryWelcome onSelectPrompt={useLuxuryPrompt} disabled={loading || isDailyLimitReached || isTrialGuestExpired} />
+    isAuthenticated ? (
+      <LuxuryWelcome onSelectPrompt={useLuxuryPrompt} disabled={loading || isDailyLimitReached || isTrialGuestExpired} />
+    ) : (
+      <FirstThought />
+    )
   )}
 </div>
               )}
