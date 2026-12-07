@@ -1,0 +1,23 @@
+.page{min-height:100vh;background:radial-gradient(ellipse at 62% 0%,#182c21,transparent 58%),#0c1510;color:#faf3e6;padding:clamp(16px,4vw,32px) 16px 36px}
+.shell{width:min(100%,720px);margin:0 auto}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:23px}
+.brand{display:flex;align-items:center;gap:8px;color:#efd094;font:500 clamp(19px,5vw,25px) Georgia,serif;text-decoration:none}
+.signIn{font-weight:650;color:#f8e8c8;text-decoration:underline;text-underline-offset:4px}
+.kicker,.label{text-transform:uppercase;letter-spacing:.09em;color:#efd094;font-size:13px;font-weight:700}
+.kicker{display:inline-block;padding:5px 10px;border-radius:9px;background:#124432}
+.page h1,.page h2{font-family:Georgia,serif;font-weight:600;letter-spacing:-.015em;line-height:1.1;margin:0 0 9px}
+.page h1{font-size:clamp(36px,8vw,64px);margin-top:10px}
+.page h2{font-size:clamp(23px,5vw,32px)}
+.page p{line-height:1.45}
+.intro,.card p:not(.label),.host p{color:#e6decd}
+.intro{font-size:clamp(16px,3.6vw,20px);margin-bottom:20px}
+.card{border:1px solid #34574a;background:#122f25;border-radius:17px;padding:clamp(15px,4vw,24px);margin-bottom:12px}
+.label{margin-bottom:6px}
+.button{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;text-align:center;border:1px solid #dbba75;border-radius:10px;padding:9px 12px;margin-top:13px;font-weight:720;color:#f8e7b9;text-decoration:none}
+.button:hover{background:#224638}
+.primary,.primary:hover{color:#201809;background:#edc477}
+.primary:hover{background:#f8d899}
+.host{border-top:1px solid #756441;margin-top:21px;padding:19px 0 0}
+.hostButton{border-color:#63c6a3;color:#d2f1e2}
+.host .note{text-align:center;font-size:14px;margin-top:10px;color:#c6c7bd}
+.page a:focus-visible{outline:3px solid #fff2ca;outline-offset:4px}
