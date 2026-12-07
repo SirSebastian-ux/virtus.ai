@@ -1,63 +1,66 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 const experiences = [
-  {
-    id: "guidance",
-    title: "Get Guidance",
-    prompt: "I would like thoughtful guidance about something important in my life. Help me clarify the situation and consider my options.",
-  },
-  {
-    id: "habits",
-    title: "Build Habits",
-    prompt: "Help me build one sustainable habit. Start by asking me about my goal, current routine, and biggest obstacles.",
-  },
-  {
-    id: "ideas",
-    title: "Explore Ideas",
-    prompt: "I have an idea I want to explore. Help me examine its possibilities, assumptions, and alternatives through critical thinking.",
-  },
-  {
-    id: "challenges",
-    title: "Work Through Challenges",
-    prompt: "I am facing a challenge. Help me reflect on the situation, understand my responses, and identify practical next steps.",
-  },
+  ["Explore ideas", "I have an idea I want to explore. Help me examine its possibilities, assumptions, and alternatives.", "start", 24],
+  ["Build a new habit", "Help me build one sustainable habit. Start by asking about my goal, routine, and biggest obstacles.", "end", 74],
+  ["Grow your team", "Help me choose one skill my team could practice and plan a short exercise for it.", "end", 22],
+  ["Practice a skill", "Help me rehearse a skill in a realistic scenario and give me feedback.", "start", 78],
+  ["Talk it through", "I'd like to talk something through. Listen first, then help me think it through.", "center", 44],
+  ["Make a decision", "Help me think through a decision and compare my options.", "end", 46],
+  ["Find your next step", "Help me choose one practical next step. Ask what I'm working toward first.", "center", 78],
+  ["Prepare for feedback", "Help me practice giving difficult feedback clearly and respectfully.", "center", 23],
+  ["Handle a challenge", "I'm facing a challenge. Help me reflect on my response and identify practical next steps.", "start", 49],
+  ["Grow your business", "Help me identify one area of my business where a small change could make a difference.", "end", 68],
 ];
 
-function ExperienceIcon({ id }) {
-  return (
-    <svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
-      {id === "guidance" && (
-        <>
-          <circle cx="24" cy="24" r="17" />
-          <path d="m30.5 17.5-6.3 13.2-6.7-6.9 13-6.3Z" />
-          <path d="m23.8 30.7.4-6.4 6.3-6.8" />
-        </>
-      )}
-      {id === "habits" && (
-        <>
-          <rect x="9" y="27" width="6.5" height="12" rx="1.5" />
-          <rect x="20.5" y="19" width="6.5" height="20" rx="1.5" />
-          <rect x="32" y="10" width="6.5" height="29" rx="1.5" />
-        </>
-      )}
-      {id === "ideas" && (
-        <>
-          <path d="M16 31.3c-3.6-2.5-5.7-6.6-5.2-11 .6-6.9 6-12 13-12.2 7.5-.3 13.8 5.8 13.8 13.3 0 4.2-2 7.8-5.5 10.2-1.6 1.1-2.4 3-2.4 5v1.6H18v-1.6c0-2.2-.6-4.2-2-5.3Z" />
-          <path d="M19 39h10M20.5 43h7" />
-        </>
-      )}
-      {id === "challenges" && (
-        <>
-          <circle cx="16" cy="18" r="6.5" />
-          <circle cx="33" cy="18" r="6.5" />
-          <path d="M4 38v-4c0-5.1 4.9-8.5 12-8.5s12 3.4 12 8.5v4H4ZM27.5 27.5c6.8-1 15.5 1.2 15.5 8V38h-11" />
-        </>
-      )}
-    </svg>
-  );
-}
+const SHOW_MS = 2000;
+const FADE_MS = 180;
 
-export default function LuxuryWelcome({ onSelectPrompt, disabled = false }) {
+export default function LuxuryWelcome({ onSelectPrompt, disabled = false, composing = false }) {
+  const [index, setIndex] = useState(0);
+  const [fading, setFading] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [canAnimate, setCanAnimate] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setCanAnimate(!preference.matches);
+    const updateVisibility = () => setPageVisible(document.visibilityState === "visible");
+    updatePreference();
+    updateVisibility();
+    preference.addEventListener("change", updatePreference);
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => {
+      preference.removeEventListener("change", updatePreference);
+      document.removeEventListener("visibilitychange", updateVisibility);
+    };
+  }, []);
+
+  const rotating = canAnimate && pageVisible && !paused && !hovered && !focused && !disabled && !composing;
+  useEffect(() => {
+    if (!rotating) return;
+    const fade = window.setTimeout(() => setFading(true), SHOW_MS);
+    const next = window.setTimeout(() => {
+      setFading(false);
+      setIndex((previous) => (previous + 1) % experiences.length);
+    }, SHOW_MS + FADE_MS);
+    return () => {
+      window.clearTimeout(fade);
+      window.clearTimeout(next);
+    };
+  }, [index, rotating]);
+
+  function showNext() {
+    setFading(false);
+    setIndex((previous) => (previous + 1) % experiences.length);
+  }
+
+  const [title, prompt, position, top] = experiences[index];
   return (
     <section className="virtus-luxury-hero" aria-labelledby="virtus-luxury-welcome-title">
       <p className="virtus-luxury-eyebrow">Your personal development space</p>
@@ -65,27 +68,37 @@ export default function LuxuryWelcome({ onSelectPrompt, disabled = false }) {
       <h1 id="virtus-luxury-welcome-title" className="virtus-luxury-heading">
         What would you like to explore <span>today?</span>
       </h1>
-      <p className="virtus-luxury-description">
-        Get guidance, explore ideas, build better habits, or work through
-        challenges with a thoughtful AI partner.
-      </p>
-      <div className="virtus-luxury-experiences">
-        {experiences.map((experience) => (
-          <button
-            key={experience.id}
-            type="button"
-            className="virtus-luxury-experience"
-            disabled={disabled}
-            onClick={() => onSelectPrompt?.(experience.prompt)}
-            aria-label={experience.title}
-          >
-            <span className="virtus-luxury-experience-icon">
-              <ExperienceIcon id={experience.id} />
-            </span>
-            <span className="virtus-luxury-experience-title">{experience.title}</span>
-            <span className="virtus-luxury-experience-rule" aria-hidden="true" />
-          </button>
-        ))}
+      <p className="virtus-luxury-description">Pick a suggestion or ask Virtus anything.</p>
+      <div
+        className="virtus-suggestion-stage"
+        onFocusCapture={() => { setFading(false); setFocused(true); }}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+        }}
+      >
+        {!composing && !disabled && (
+          <>
+            <div key={index} className="virtus-suggestion-position" data-position={position} style={{ top: `${top}%` }}>
+              <button
+                type="button"
+                className="virtus-suggestion-plate"
+                data-fading={rotating && fading}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse") { setFading(false); setHovered(true); }
+                }}
+                onPointerLeave={() => setHovered(false)}
+                onClick={() => onSelectPrompt?.(prompt)}
+              >
+                <small><span aria-hidden="true">◇</span> Virtus AI says</small>
+                <span>{title}</span>
+              </button>
+            </div>
+            <div className="virtus-suggestion-controls" aria-label="Suggestion controls">
+              {canAnimate && <button type="button" onClick={() => { setFading(false); setPaused((value) => !value); }}>{paused ? "Resume" : "Pause"}</button>}
+              <button type="button" onClick={() => { setHovered(false); showNext(); }}>Next suggestion</button>
+            </div>
+          </>
+        )}
       </div>
     </section>
   );

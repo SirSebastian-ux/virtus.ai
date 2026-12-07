@@ -23,6 +23,7 @@ const [showSplash, setShowSplash] = useState(true);
   const router = useRouter();
   const searchParams = useSearchParams();
   const [message, setMessage] = useState("");
+  const [dismissedFloatingSuggestions, setDismissedFloatingSuggestions] = useState(false);
 const [uploadingFile, setUploadingFile] = useState(false);
 const [uploadedFiles, setUploadedFiles] = useState([]);
 const [showFileMenu, setShowFileMenu] = useState(false);
@@ -5646,6 +5647,7 @@ const renderAssistantActions = (item, index) => {
 
 
   function openLuxuryHome() {
+    setDismissedFloatingSuggestions(false);
     setLuxuryLibraryOpen(false);
     if (loading) {
       abortControllerRef.current?.abort();
@@ -7299,7 +7301,14 @@ setRegenerating(true);
     </div>
   ) : (
     isAuthenticated ? (
-      <LuxuryWelcome onSelectPrompt={useLuxuryPrompt} disabled={loading || isDailyLimitReached || isTrialGuestExpired} />
+      <LuxuryWelcome
+        onSelectPrompt={(prompt) => {
+          setDismissedFloatingSuggestions(true);
+          useLuxuryPrompt(prompt);
+        }}
+        disabled={loading || isDailyLimitReached || isTrialGuestExpired}
+        composing={dismissedFloatingSuggestions || Boolean(message) || listening || voiceTranscribing}
+      />
     ) : (
       <FirstThought />
     )
@@ -7440,6 +7449,8 @@ setRegenerating(true);
 )}
 <textarea
   ref={textareaRef}
+  onFocus={() => setDismissedFloatingSuggestions(true)}
+  onPointerDown={() => setDismissedFloatingSuggestions(true)}
   aria-label="Chat message — scroll within this box to review longer dictation"
 className="virtus-growing-composer-input block w-full min-h-[44px] max-h-[176px] resize-none overflow-y-auto rounded-[26px] bg-transparent pl-14 pr-28 py-3 text-sm leading-5 md:pl-16 md:pr-32 text-gray-100 placeholder:text-zinc-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
     placeholder={
