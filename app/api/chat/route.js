@@ -336,14 +336,7 @@ async function resolveVirtusUserId(guestId, cookieHeader = "") {
   const supabase = await createClient();
   const adminSupabase = createAdminClient();
 
-  // AUTO-EXPIRE OLD TRIAL GUEST ROWS
-  await adminSupabase
-    .from("guest_access")
-    .update({ plan_status: "expired" })
-    .eq("plan", "trial_guest")
-    .neq("plan_status", "expired")
-    .lte("trial_ends_at", new Date().toISOString());
-
+  // Expire only the requesting guest below, never the full table on a chat request.
   const {
     data: { user },
     error,
@@ -424,6 +417,7 @@ async function resolveVirtusUserId(guestId, cookieHeader = "") {
 
 if (
   isTrialGuestPlan(guestRow?.plan) &&
+    guestRow.plan_status !== "expired" &&
   guestTrialEndsAt &&
   guestTrialEndsAt <= now
 ) {
@@ -435,7 +429,10 @@ if (
   await adminSupabase
     .from("guest_access")
     .update(expiredTrialGuestRow)
-    .eq("guest_id", normalizedGuestId);
+    .eq("guest_id", normalizedGuestId)
+    .eq("plan", guestRow.plan)
+    .eq("trial_ends_at", guestRow.trial_ends_at)
+    .neq("plan_status", "expired");
 
   guestRow = {
     ...guestRow,
@@ -459,6 +456,9 @@ if (
 }
 
 export async function POST(req) {
+  const measureTimings = process.env.VERCEL_ENV === "preview" ||
+    process.env.VIRTUS_CHAT_TIMINGS === "true";
+  const requestStartedAt = performance.now();
   const chatRateLimit = checkRateLimit({
     key: `chat:${getRateLimitIdentity(req)}`,
     limit: 30,
@@ -497,7 +497,14 @@ export async function POST(req) {
       trialGuestCookie,
     } = await resolveVirtusUserId(guestId, req.headers.get("cookie") || "");
 
+    const accessResolvedAt = performance.now();
     if (!userId) {
+      if (measureTimings) {
+        console.info("VIRTUS_CHAT_TIMINGS", {
+          result: "sign_in_required",
+          accessMs: Math.round(accessResolvedAt - requestStartedAt),
+        });
+      }
       return Response.json({
         reply: "Please sign in to continue.",
         access: {
@@ -544,24 +551,19 @@ export async function POST(req) {
   }
 
 
-    const { data: personalizationProfile } = !isGuest
-      ? await supabase
-          .from("profiles")
-          .select(
-            "nickname, occupation, about, preferences, response_style, custom_instructions, memory_enabled, chat_history_enabled, record_history_enabled"
-          )
-          .eq("id", userId)
-          .maybeSingle()
-      : { data: null };
-      const { data: reasoningPreferences } = !isGuest
-  ? await supabase
-      .from("user_reasoning_preferences")
-      .select(
-        "prefers_explicit_uncertainty, ask_before_psychological_inference, ask_before_spiritual_inference, allow_pattern_challenge_without_confirmation, preferred_directness, domains_requiring_extra_caution"
-      )
-      .eq("user_id", userId)
-      .maybeSingle()
-  : { data: null };
+    const [{ data: personalizationProfile }, { data: reasoningPreferences }] =
+      !isGuest
+        ? await Promise.all([
+            supabase.from("profiles")
+              .select("nickname, occupation, about, preferences, response_style, custom_instructions, memory_enabled, chat_history_enabled, record_history_enabled")
+              .eq("id", userId)
+              .maybeSingle(),
+            supabase.from("user_reasoning_preferences")
+              .select("prefers_explicit_uncertainty, ask_before_psychological_inference, ask_before_spiritual_inference, allow_pattern_challenge_without_confirmation, preferred_directness, domains_requiring_extra_caution")
+              .eq("user_id", userId)
+              .maybeSingle(),
+          ])
+        : [{ data: null }, { data: null }];
 
     const responseStyle =
       personalizationProfile?.response_style || "balanced";
@@ -3320,26 +3322,19 @@ Say clearly: "I tried to search, but the web search service failed. I can still 
   }
 }
 
-const virtusDevelopmentContext = (!isGuest && memoryEnabled && chatHistoryEnabled)
-  ? await loadDevelopmentContext({
-      db: supabase, userId, message, memoryEnabled: true,
-    })
-  : "";
-
-const virtusPortfolioReview = (!isGuest && memoryEnabled && chatHistoryEnabled)
-  ? await loadPortfolioReview({
-      db: supabase,
-      userId,
-      plan,
-      message,
-      memoryEnabled: true,
-      selectedProjectId,
-    })
-  : "";
-
-const virtusOrgPracticeMemory = (!isGuest && memoryEnabled)
-  ? await loadOrgPracticeMemory({ db: supabase, userId })
-  : "";
+const canReadDevelopmentContext = !isGuest && memoryEnabled && chatHistoryEnabled;
+const [virtusDevelopmentContext, virtusPortfolioReview, virtusOrgPracticeMemory] =
+  await Promise.all([
+    canReadDevelopmentContext
+      ? loadDevelopmentContext({ db: supabase, userId, message, memoryEnabled: true })
+      : "",
+    canReadDevelopmentContext
+      ? loadPortfolioReview({ db: supabase, userId, plan, message, memoryEnabled: true, selectedProjectId })
+      : "",
+    !isGuest && memoryEnabled
+      ? loadOrgPracticeMemory({ db: supabase, userId })
+      : "",
+  ]);
 
 const coachingKnowledge = buildVirtusCoachingKnowledgeLayer({
   message,
@@ -5041,6 +5036,7 @@ ${message}`,
     },
   ],
 };
+const modelRequestedAt = performance.now();
 let response;
 try {
   response = await client.responses.create(virtusRequest);
@@ -5060,6 +5056,8 @@ try {
 
 let memoryWriteReply = null;
 let fullReply = "";
+let firstDeltaAt;
+let lastDeltaAt;
 const isTrialGuestMode =
   String(plan || "").toLowerCase() === "trial_guest" ||
   String(plan || "").toLowerCase().includes("trial");
@@ -5075,6 +5073,10 @@ for await (const event of response) {
             continue;
           }
 
+          if (measureTimings) {
+            lastDeltaAt = performance.now();
+            firstDeltaAt ??= lastDeltaAt;
+          }
           fullReply += delta;
 
           controller.enqueue(
@@ -5575,6 +5577,17 @@ const rowsToInsert = [
       );
 
       controller.close();
+      if (measureTimings) {
+        const finishedAt = performance.now();
+        console.info("VIRTUS_CHAT_TIMINGS", {
+          result: "done",
+          accessMs: Math.round(accessResolvedAt - requestStartedAt),
+          contextMs: Math.round(modelRequestedAt - accessResolvedAt),
+          modelFirstDeltaMs: firstDeltaAt == null ? null : Math.round(firstDeltaAt - modelRequestedAt),
+          firstDeltaMs: firstDeltaAt == null ? null : Math.round(firstDeltaAt - requestStartedAt),
+          afterLastDeltaMs: lastDeltaAt == null ? null : Math.round(finishedAt - lastDeltaAt),
+        });
+      }
     } catch (streamError) {
       const streamErrorMessage = streamError?.message || "Streaming failed";
       const streamErrorCode = streamError?.code || "";

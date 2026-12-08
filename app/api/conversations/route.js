@@ -35,14 +35,7 @@ async function resolveVirtusUserId(guestId, cookieHeader = "") {
   const supabase = await createClient();
   const adminSupabase = createAdminClient();
 
-  // AUTO-EXPIRE OLD TRIAL GUEST ROWS
-  await adminSupabase
-    .from("guest_access")
-    .update({ plan_status: "expired" })
-    .eq("plan", "trial_guest")
-    .neq("plan_status", "expired")
-    .lte("trial_ends_at", new Date().toISOString());
-
+  // Expire only the requesting guest below, never the full table on a chat request.
   const {
     data: { user },
     error,
@@ -118,6 +111,7 @@ const guestTrialEndsAt = guestRow?.trial_ends_at
 
 if (
   isTrialGuestPlan(guestRow?.plan) &&
+  guestRow.plan_status !== "expired" &&
   guestTrialEndsAt &&
   guestTrialEndsAt <= now
 ) {
@@ -129,7 +123,10 @@ if (
   await adminSupabase
     .from("guest_access")
     .update(expiredTrialGuestRow)
-    .eq("guest_id", normalizedGuestId);
+    .eq("guest_id", normalizedGuestId)
+    .eq("plan", guestRow.plan)
+    .eq("trial_ends_at", guestRow.trial_ends_at)
+    .neq("plan_status", "expired");
 
   guestRow = {
     ...guestRow,
