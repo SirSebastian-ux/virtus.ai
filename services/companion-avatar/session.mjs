@@ -5,8 +5,7 @@ export async function startSession({onEvent, onClose, companion="male"}) {
  const persona = companion==="female" ? {avatar:"ava9",voice:"marin"} : {avatar:"ava6",voice:"cedar"};
  const avatar = await LiveAvatar.start({apiKey:process.env.TALKING_AVATAR_API_KEY,avatar:persona.avatar,sampleRate:24000});
  let ws, closed=false, item=null, clearing=false, epoch=0;
- const close=()=>{if(closed)return;closed=true;clearTimeout(timer);try{ws?.close()}finally{try{avatar.close()}finally{onClose?.()}}};
- const timer=setTimeout(close,300000);
+ const close=()=>{if(closed)return;closed=true;try{ws?.close()}finally{try{avatar.close()}finally{onClose?.()}}};
  const send=(event)=>{if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify(event))};
  try {
  avatar.on("close",close);
