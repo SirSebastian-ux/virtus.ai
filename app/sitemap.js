@@ -4,6 +4,8 @@ export default function sitemap() {
   return [
     "",
     "/install",
+    "/resources",
+    "/resources/how-to-respond-to-we-need-to-talk",
     "/pricing",
     "/privacy",
     "/terms",

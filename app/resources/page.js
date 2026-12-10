@@ -1,0 +1,20 @@
+import styles from "./resource.module.css";
+
+export const metadata = {
+  title: "Resources | Virtus AI",
+  description: "Practical guides and exercises from Virtus AI for difficult conversations and everyday decisions.",
+  alternates: { canonical: "/resources" },
+};
+
+export default function ResourcesPage() {
+  return <main className={styles.shell}><div className={styles.wrap}>
+    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a></nav>
+    <p className={styles.kicker}>Virtus AI</p>
+    <h1 className={styles.title}>Resources</h1>
+    <a className={styles.card} href="/resources/how-to-respond-to-we-need-to-talk">
+      <span>Conversation practice</span>
+      <strong>How to Respond to “We Need to Talk” Without Overthinking It</strong>
+      Get three replies you can use and practice with a situation of your own.
+    </a>
+  </div></main>;
+}
