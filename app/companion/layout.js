@@ -27,16 +27,9 @@ export default async function CompanionLayout({ children }) {
         <h1>Feel like talking?</h1>
         <p className={styles.intro}>Something on your mind, or just in the mood for a chat?</p>
 
-        <section className={styles.card} aria-labelledby="conversations-ai">
-          <p className={styles.label}>AI voice chat</p>
-          <h2 id="conversations-ai">Try AI voice chat</h2>
-          <p>Create a free account to explore the AI voice options.</p>
-          <Link href={loginPath("/companion", true)} className={`${styles.button} ${styles.primary}`}>Get started</Link>
-        </section>
-
         <section className={styles.card} aria-labelledby="conversations-people">
           <h2 id="conversations-people">Prefer to talk with a real person?</h2>
-          <p>Find hosts by language and interests. A free account is required.</p>
+          <p>Find hosts by language and interests. Calls are free during the pilot, and a free account is required.</p>
           <Link href={loginPath("/companion?view=marketplace", true)} className={styles.button}>Browse hosts</Link>
         </section>
 
@@ -44,7 +37,7 @@ export default async function CompanionLayout({ children }) {
           <h2 id="conversations-host">Become a conversation host</h2>
           <p>Apply to join our first group of hosts.</p>
           <Link href={loginPath("/companion?view=apply", true)} className={`${styles.button} ${styles.hostButton}`}>Apply to host conversations</Link>
-          <p className={styles.note}>Payments are not enabled yet.</p>
+          <p className={styles.note}>Hosting is voluntary and unpaid during the pilot.</p>
         </section>
       </div>
     </main>

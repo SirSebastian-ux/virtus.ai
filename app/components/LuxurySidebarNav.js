@@ -57,7 +57,7 @@ export default function LuxurySidebarNav({ onHome, onNewChat, onLibrary, onTools
           </svg>
           <span>My Development</span>
         </Link>
-        <Link className="virtus-luxury-nav-link virtus-companionship-nav-link" href="/companion" aria-label="Feel like talking?" aria-describedby={conversationDescriptionId}><NavIcon name="chat"/><span className="virtus-conversations-nav-copy"><strong>Feel like talking?</strong><small id={conversationDescriptionId}>Try AI voice chat or find a real person.</small></span>{pending>0&&<span aria-label={pending+" pending incoming requests"} style={{marginLeft:"auto",flexShrink:0,minWidth:20,height:20,padding:"0 5px",display:"inline-flex",alignItems:"center",justifyContent:"center",borderRadius:20,background:"#e4bf76",color:"#09271e",fontSize:11,fontWeight:800}}>{pending>99?"99+":pending}</span>}</Link>
+        <Link className="virtus-luxury-nav-link virtus-companionship-nav-link" href="/companion" aria-label="Feel like talking?" aria-describedby={conversationDescriptionId}><NavIcon name="chat"/><span className="virtus-conversations-nav-copy"><strong>Feel like talking?</strong><small id={conversationDescriptionId}>Find someone to talk with for free.</small></span>{pending>0&&<span aria-label={pending+" pending incoming requests"} style={{marginLeft:"auto",flexShrink:0,minWidth:20,height:20,padding:"0 5px",display:"inline-flex",alignItems:"center",justifyContent:"center",borderRadius:20,background:"#e4bf76",color:"#09271e",fontSize:11,fontWeight:800}}>{pending>99?"99+":pending}</span>}</Link>
         <Link className="virtus-luxury-nav-link" href="/account">
           <NavIcon name="settings" />
           <span>Settings</span>
