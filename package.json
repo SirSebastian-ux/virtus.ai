@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:intelligence && next build",
+    "build": "npm run test:intelligence && node --test tests/virtus-connect-live.test.mjs tests/virtus-connect-pilot.test.mjs && node scripts/check-virtus-stripe-live.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "test:intelligence": "node --test tests/virtus-intelligence.test.mjs tests/virtus-coaching-knowledge.test.mjs tests/virtus-professional-dialogue.test.mjs tests/virtus-development-bar.test.mjs tests/virtus-development-progression.test.mjs tests/virtus-eight-domain-attribution.test.mjs tests/virtus-typed-latency.test.mjs"
