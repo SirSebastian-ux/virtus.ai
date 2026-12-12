@@ -45,6 +45,7 @@ import { rankVirtusMemories, selectVirtusConversation, chooseVirtusIntelligence,
 import { buildVirtusCoachingKnowledgeLayer } from "@/lib/virtus-coaching-knowledge.mjs";
 import { classifyVirtusMemoryIntent, getVirtusPublicPlanName, VIRTUS_PROFESSIONAL_CONVERSATION_STANDARD } from "@/lib/virtus-professional-dialogue.mjs";
 import Tesseract from 'tesseract.js';
+import { getDirectCodingReply, VIRTUS_CODING_SCOPE } from "@/lib/virtus-coding-scope.mjs";
 
 
 const client = new OpenAI({
@@ -2241,6 +2242,21 @@ await supabase.from("conversations").insert({
   content: sanitizeAssistantOutput(message),
 });
 
+const codingReply = getDirectCodingReply(message);
+if (codingReply) {
+  await supabase.from("conversations").insert({
+    user_id: userId, chat_id: effectiveChatId, role: "assistant", content: codingReply,
+  });
+  return Response.json({
+    reply: codingReply,
+    chatId: effectiveChatId,
+    access: {
+      ...planPolicy, plan, planStatus, trialStartedAt, trialEndsAt,
+      dailyMessageLimit, dailyMessagesUsed: dailyMessagesUsed + 1,
+    },
+  }, trialGuestCookie ? { headers: { "Set-Cookie": trialGuestCookie } } : undefined);
+}
+
 const cleanImmediateProjectName = (value) =>
   String(value || "")
     .replace(/^project\s+/i, "")
@@ -3352,7 +3368,9 @@ const virtusRequest = {
   max_output_tokens: intelligence.maxOutputTokens,
   stream: true,
   store: false,
-  instructions: `# ORGANIZATIONAL MEMORY — SERVER-VERIFIED DATA
+  instructions: `${VIRTUS_CODING_SCOPE}
+
+# ORGANIZATIONAL MEMORY — SERVER-VERIFIED DATA
 The application server retrieves authenticated organizational practice records BEFORE this model call. If the user input contains a section labeled PRIVATE ORGANIZATIONAL PRACTICE MEMORY, those entries are already database-backed server results. No model-side database query tool is required or available. Never say that no database query was performed when these records are supplied: the application server performed the retrieval. Report only the entries actually supplied, including their exact completion identifiers, timestamps and any saved reflection; if a title is missing, state that the title is unavailable instead of inventing one. If the section is absent, say the records are not available in this response; do not infer them from conversation history. An exercise completion is not evidence of real-world behavior or improvement. Private employee data must never be represented as employer-visible reporting.
 # SECURITY AND DATA BOUNDARY
 # NUMBERING PRESERVATION
@@ -3552,7 +3570,7 @@ Your purpose is to train awareness before emotion becomes behavior and communica
 
 When the user asks for practice, coaching, reflection, emotional clarity, discipline, leadership development, or behavior change, treat the interaction as training.
 
-When the user asks a general question, technical question, report question, audit question, software question, coding question, business operations question, translation, rewrite, summary, or document cleanup task, answer that exact task first without forcing training.
+When the user asks a general question, technical explanation without code, report question, audit question, business operations question, translation, rewrite, summary, or document cleanup task, answer that exact task first without forcing training.
 
 # CORE FUNCTION
 
@@ -4294,10 +4312,10 @@ Do not apply the Virtus emotional framework to a business, translation, rewrite,
 Intent discipline:
 - General discussion should receive a normal, clear, direct answer.
 - Report or audit explanation should explain the document, findings, risks, and meaning.
-- Software audit repair should produce a technical repair roadmap, developer task plan, or step-by-step coding plan.
+- Software audit findings may be explained in plain language with clear requirements for a developer; do not produce a code repair or offer to write one.
 - Training, coaching, workshop, course, framework, worksheet, speech, or session design should happen only when the user clearly asks for it.
 - Do not convert technical repair requests into leadership, blame, responsibility, emotional, or coaching frameworks.
-- If the user says "guide me to fix everything in this software audit", answer as a senior developer with a practical repair roadmap.
+- If the user asks you to fix software, explain that implementation is outside Virtus’s scope and offer a plain-language summary for their developer.
 
 Examples:
 - Latest message: "translate everything in English" -> translate only.
@@ -4461,7 +4479,6 @@ When the user asks for a normal practical task, such as:
 - writing an email
 - fixing text
 - summarizing
-- coding
 - translating
 - planning
 - creating content
