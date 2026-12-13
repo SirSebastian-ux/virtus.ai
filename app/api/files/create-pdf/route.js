@@ -1,9 +1,13 @@
+import fontkit from "@pdf-lib/fontkit";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { gunzipSync } from "node:zlib";
+import { exportBlocks } from "@/lib/virtus-export-blocks.mjs";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/lib/supabase-server";
 import {hasOrganizationMentorAccess} from "@/lib/virtus-org-entitlement.mjs";
 import {
   PDFDocument,
-  StandardFonts,
   rgb,
 } from "pdf-lib";
 
@@ -23,33 +27,14 @@ function makeSafeFileName(name) {
 }
 
 function cleanPdfText(text) {
-  return String(text || "")
-    .normalize("NFKC")
-    .replace(/\uFEFF/g, "")
-    .replace(/[\u201C\u201D\u2033]/g, '"')
-    .replace(/[\u2018\u2019\u2032]/g, "'")
-    .replace(/[\u2013\u2014]/g, "-")
-    .replace(/\u2026/g, "...")
-    .replace(/\u2192/g, "->")
-    .replace(/\u2190/g, "<-")
-    .replace(/\u2122/g, "TM")
-    .replace(/\u00A9/g, "(c)")
-    .replace(/\u00AE/g, "(R)")
-    .replace(/\u00A0/g, " ")
-    .replace(/\u00E2\u20AC[\u0153\u009D]/g, '"')
-    .replace(/\u00E2\u20AC[\u02DC\u2122]/g, "'")
-    .replace(/\u00E2\u20AC[\u201C\u201D]/g, "-")
-    .replace(/\u00E2\u20AC\u00A6/g, "...")
-    .replace(/\u00E2\u2020\u2019/g, "->")
-    .replace(/\u00E2\u2020\u0090/g, "<-")
-    .replace(/[^\x09\x0A\x0D\x20-\x7E]/g, "");
+  return String(text ?? "").normalize("NFC").replace(/[\uFEFF]/g, "");
 }
 
 function cleanGeneratedFileContent(text) {
   const doubleQuote = String.fromCharCode(34);
 
   const cleaned = String(text || "")
-    .normalize("NFKC")
+    .normalize("NFC")
     .replace(/\uFEFF/g, "")
     .replace(/\r\n/g, "\n")
     .replace(/\r/g, "\n")
@@ -112,14 +97,14 @@ function cleanGeneratedFileContent(text) {
 
 function cleanMarkdownLine(line) {
   return cleanPdfText(line)
-    .replace(/^#{1,6}\s*/, "")
+    .replace(/^#{1,6}\s+/, "")
     .replace(/\*\*/g, "")
     .replace(/`/g, "")
     .trim();
 }
 
 function wrapText(text, font, fontSize, maxWidth) {
-  const words = cleanMarkdownLine(text).split(/\s+/).filter(Boolean);
+  const words = cleanMarkdownLine(text).split(/[\t ]+/).filter(Boolean);
   const lines = [];
   let line = "";
 
@@ -131,7 +116,14 @@ function wrapText(text, font, fontSize, maxWidth) {
       line = testLine;
     } else {
       if (line) lines.push(line);
-      line = word;
+      line = "";
+      for (const character of word) {
+        if (line && font.widthOfTextAtSize(line + character, fontSize) > maxWidth) {
+          lines.push(line);
+          line = "";
+        }
+        line += character;
+      }
     }
   }
 
@@ -177,11 +169,32 @@ function shouldSkipPdfLine({ line, index, title }) {
   );
 }
 
+class UnsupportedPdfCharacterError extends Error {
+  constructor() {
+    super("This document contains characters the PDF cannot render reliably. Export to Word to keep the original text.");
+  }
+}
+
 async function createPdfBuffer({ title, content }) {
   const pdfDoc = await PDFDocument.create();
 
-  const regularFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  pdfDoc.registerFontkit(fontkit);
+  const [regularBytes, boldBytes] = await Promise.all([
+    readFile(path.join(process.cwd(), "assets/pdf-fonts/DejaVuSans.ttf.gz")),
+    readFile(path.join(process.cwd(), "assets/pdf-fonts/DejaVuSans-Bold.ttf.gz")),
+  ]);
+  const regularFont = await pdfDoc.embedFont(gunzipSync(regularBytes), { subset: true });
+  const boldFont = await pdfDoc.embedFont(gunzipSync(boldBytes), { subset: true });
+  const characterSets = new Map([regularFont, boldFont].map((font) => [font, new Set(font.getCharacterSet())]));
+
+  function requireSupportedText(text, font) {
+    const supported = characterSets.get(font);
+    for (const character of text) {
+      if (!supported.has(character.codePointAt(0))) {
+        throw new UnsupportedPdfCharacterError();
+      }
+    }
+  }
 
   const pageWidth = 595.28;
   const pageHeight = 841.89;
@@ -227,7 +240,8 @@ async function createPdfBuffer({ title, content }) {
             !/^[-*]\s+/.test(line) &&
             !/^\d+[.)]\s+/.test(line) &&
             !lower.startsWith("version ") &&
-            !lower.startsWith("prepared for")
+            !lower.startsWith("prepared for") &&
+            !/[|:−≤≥±]/.test(line)
           );
         }) || ""
     );
@@ -279,6 +293,7 @@ async function createPdfBuffer({ title, content }) {
     const color = options.color || darkText;
     const align = options.align || "left";
     const availableWidth = maxWidth - indent;
+    requireSupportedText(cleanMarkdownLine(text).replace(/\t/g, " "), font);
     const lines = wrapText(text, font, fontSize, availableWidth);
 
     for (const line of lines) {
@@ -316,7 +331,7 @@ async function createPdfBuffer({ title, content }) {
 
     if (lower.startsWith("version ")) return false;
     if (lower.startsWith("prepared for")) return false;
-    if (/[.!?]$/.test(clean)) return false;
+    if (/[.!?]$/.test(clean) || /[:−≤≥±=<>]/.test(clean)) return false;
 
     return wordCount <= 7 && /^[A-Z]/.test(clean);
   }
@@ -350,9 +365,45 @@ async function createPdfBuffer({ title, content }) {
 
   y -= 30;
 
-  const paragraphs = String(content || "").split("\n");
+  function drawTable(rows) {
+    const cellWidth = maxWidth / rows[0].length;
+    const padding = 6;
+    const fontSize = 9;
+    const step = 13;
+    const maximumLines = Math.max(1, Math.floor((topContentY - footerSafeY - 2 * padding) / step));
+    for (let ri = 0; ri < rows.length; ri += 1) {
+      const font = ri === 0 ? boldFont : regularFont;
+      const wrapped = rows[ri].map((cell) => {
+        requireSupportedText(cleanMarkdownLine(cell).replace(/\t/g, " "), font);
+        return wrapText(cell, font, fontSize, cellWidth - 2 * padding);
+      });
+      const lineCount = Math.max(1, ...wrapped.map((lines) => lines.length));
+      for (let start = 0; start < lineCount; start += maximumLines) {
+        const count = Math.min(maximumLines, lineCount - start);
+        const height = count * step + 2 * padding;
+        addPageIfNeeded(height);
+        wrapped.forEach((lines, ci) => {
+          const x = margin + ci * cellWidth;
+          page.drawRectangle({
+            x, y: y - height, width: cellWidth, height,
+            borderColor: lightBlue, borderWidth: 0.6,
+            color: ri === 0 ? rgb(0.90, 0.96, 0.99) : rgb(1, 1, 1),
+          });
+          lines.slice(start, start + count).forEach((line, li) => {
+            page.drawText(line, { x: x + padding, y: y - padding - fontSize - li * step, size: fontSize, font, color: darkText });
+          });
+        });
+        y -= height;
+      }
+    }
+    y -= 12;
+  }
 
-  paragraphs.forEach((paragraph, index) => {
+  exportBlocks(content).forEach(({ line: paragraph, index, rows }) => {
+    if (rows) {
+      drawTable(rows);
+      return;
+    }
     const originalLine = paragraph.trim();
 
     if (!originalLine) {
@@ -424,7 +475,8 @@ async function createPdfBuffer({ title, content }) {
     });
   });
 
-  const footerLabel = `${title || "Virtus Document"} | ${subtitle}`;
+  const footerLabel = Array.from(cleanPdfText(`${title || "Virtus Document"} | ${subtitle}`).replace(/\s+/g, " ")).slice(0, 58).join("");
+  requireSupportedText(footerLabel, regularFont);
   const pages = pdfDoc.getPages();
 
   pages.forEach((pdfPage, index) => {
@@ -436,7 +488,7 @@ async function createPdfBuffer({ title, content }) {
       color: lightBlue,
     });
 
-    pdfPage.drawText(cleanPdfText(footerLabel).slice(0, 58), {
+    pdfPage.drawText(footerLabel, {
       x: margin,
       y: 46,
       size: 8,
@@ -558,6 +610,9 @@ export async function POST(req) {
       file: savedFile,
     });
   } catch (error) {
+    if (error instanceof UnsupportedPdfCharacterError) {
+      return Response.json({ error: error.message }, { status: 422 });
+    }
     return Response.json({ error: error.message }, { status: 500 });
   }
 }

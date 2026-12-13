@@ -1,3 +1,4 @@
+import { exportBlocks } from "@/lib/virtus-export-blocks.mjs";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/lib/supabase-server";
 import {hasOrganizationMentorAccess} from "@/lib/virtus-org-entitlement.mjs";
@@ -8,6 +9,10 @@ import {
   Packer,
   Paragraph,
   TextRun,
+  Table,
+  TableCell,
+  TableRow,
+  WidthType,
 } from "docx";
 
 export const runtime = "nodejs";
@@ -26,32 +31,14 @@ function makeSafeFileName(name) {
 }
 
 function cleanInlineText(text) {
-  return String(text || "")
-    .normalize("NFKC")
-    .replace(/\uFEFF/g, "")
-    .replace(/[\u201C\u201D\u2033]/g, '"')
-    .replace(/[\u2018\u2019\u2032]/g, "'")
-    .replace(/[\u2013\u2014]/g, "-")
-    .replace(/\u2026/g, "...")
-    .replace(/\u2192/g, "->")
-    .replace(/\u2190/g, "<-")
-    .replace(/\u00A0/g, " ")
-    .replace(/\u00E2\u20AC[\u0153\u009D]/g, '"')
-    .replace(/\u00E2\u20AC[\u02DC\u2122]/g, "'")
-    .replace(/\u00E2\u20AC[\u201C\u201D]/g, "-")
-    .replace(/\u00E2\u20AC\u00A6/g, "...")
-    .replace(/\u00E2\u2020\u2019/g, "->")
-    .replace(/\u00E2\u2020\u0090/g, "<-")
-    .replace(/`/g, "")
-    .replace(/\s+$/gm, "")
-    .trim();
+  return String(text ?? "").normalize("NFC").replace(/[\uFEFF`]/g, "").trim();
 }
 
 function cleanGeneratedFileContent(text) {
   const doubleQuote = String.fromCharCode(34);
 
   const cleaned = String(text || "")
-    .normalize("NFKC")
+    .normalize("NFC")
     .replace(/\uFEFF/g, "")
     .replace(/\r\n/g, "\n")
     .replace(/\r/g, "\n")
@@ -147,7 +134,7 @@ function getDocumentSubtitle(text, title = "") {
   return (
     String(text || "")
       .split("\n")
-      .map((line) => cleanInlineText(line).replace(/^#{1,6}\s*/, "").trim())
+      .map((line) => cleanInlineText(line).replace(/^#{1,6}\s+/, "").trim())
       .find((line) => {
         const lower = line.toLowerCase();
         const wordCount = line.split(/\s+/).filter(Boolean).length;
@@ -171,7 +158,7 @@ function isBoardSectionHeading(trimmed) {
   if (!trimmed || /^[-*]\s+/.test(trimmed)) return false;
 
   const clean = cleanInlineText(trimmed)
-    .replace(/^#{1,6}\s*/, "")
+    .replace(/^#{1,6}\s+/, "")
     .replace(/^\d+[.)]\s+/, "")
     .replace(/\*\*/g, "")
     .trim();
@@ -183,23 +170,21 @@ function isBoardSectionHeading(trimmed) {
 
   if (lower.startsWith("version ")) return false;
   if (lower.startsWith("prepared for")) return false;
-  if (/[.!?]$/.test(clean)) return false;
+  if (/[.!?]$/.test(clean) || /[:−≤≥±=<>]/.test(clean)) return false;
 
   return wordCount <= 7 && /^[A-Z]/.test(clean);
 }
 
 function textToParagraphs(text, title = "", subtitle = "") {
-  const lines = String(text || "")
-    .split("\n")
-    .map((line) => line.trimEnd());
+  const blocks = exportBlocks(text);
 
   const titleClean = cleanInlineText(title)
-    .replace(/^#{1,6}\s*/, "")
+    .replace(/^#{1,6}\s+/, "")
     .replace(/\*\*/g, "")
     .toLowerCase();
 
   const subtitleClean = cleanInlineText(subtitle)
-    .replace(/^#{1,6}\s*/, "")
+    .replace(/^#{1,6}\s+/, "")
     .replace(/\*\*/g, "")
     .toLowerCase();
 
@@ -209,10 +194,11 @@ function textToParagraphs(text, title = "", subtitle = "") {
     )
   );
 
-  return lines
-    .filter((line, index) => {
+  return blocks
+    .filter(({ line, index, rows }) => {
+      if (rows) return true;
       const cleanLine = cleanInlineText(line)
-        .replace(/^#{1,6}\s*/, "")
+        .replace(/^#{1,6}\s+/, "")
         .replace(/\*\*/g, "")
         .toLowerCase();
 
@@ -249,7 +235,20 @@ function textToParagraphs(text, title = "", subtitle = "") {
         !isConversationalOpening
       );
     })
-    .map((line) => {
+    .map(({ line, rows }) => {
+      if (rows) {
+        return new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          margins: { top: 100, bottom: 100, left: 120, right: 120 },
+          rows: rows.map((cells, index) => new TableRow({
+            tableHeader: index === 0,
+            children: cells.map((cell) => new TableCell({
+              ...(index === 0 ? { shading: { fill: "E5F3FA" } } : {}),
+              children: [new Paragraph({ children: markdownTextRuns(index === 0 && !cell.includes("**") ? `**${cell}**` : cell, 20) })],
+            })),
+          })),
+        });
+      }
       const trimmed = line.trim();
 
       if (!trimmed || /^---+$/.test(trimmed)) {
@@ -317,7 +316,7 @@ function detectDocumentStructure(rawTitle, content) {
 
   const candidates = String(content || "")
     .split("\n")
-    .map((line) => cleanInlineText(line).replace(/^#{1,6}\s*/, "").trim())
+    .map((line) => cleanInlineText(line).replace(/^#{1,6}\s+/, "").trim())
     .filter(Boolean)
     .map((line) => ({
       clean: line,

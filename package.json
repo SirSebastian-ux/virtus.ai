@@ -7,13 +7,14 @@
     "build": "npm run test:intelligence && next build",
     "start": "next start",
     "lint": "eslint",
-    "test:intelligence": "node --test tests/virtus-intelligence.test.mjs tests/virtus-coaching-knowledge.test.mjs tests/virtus-professional-dialogue.test.mjs tests/virtus-pdf-report.test.mjs tests/virtus-development-bar.test.mjs tests/virtus-development-progression.test.mjs tests/virtus-eight-domain-attribution.test.mjs tests/virtus-typed-latency.test.mjs"
+    "test:intelligence": "node --test tests/virtus-intelligence.test.mjs tests/virtus-coaching-knowledge.test.mjs tests/virtus-professional-dialogue.test.mjs tests/virtus-pdf-report.test.mjs tests/virtus-development-bar.test.mjs tests/virtus-development-progression.test.mjs tests/virtus-eight-domain-attribution.test.mjs tests/virtus-typed-latency.test.mjs tests/virtus-report-exports.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.3.4",
     "@capacitor/cli": "^8.3.4",
     "@capacitor/core": "^8.3.4",
     "@capacitor/ios": "^8.3.4",
+    "@pdf-lib/fontkit": "1.1.1",
     "@sentry/nextjs": "^10.55.0",
     "@stripe/stripe-js": "^9.2.0",
     "@supabase/ssr": "^0.10.0",
