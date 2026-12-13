@@ -4349,13 +4349,15 @@ async function handleFileUpload(event) {
         body: formData,
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
 
-      if (!response.ok) {
+      if (!response.ok || !data?.file?.id) {
         const message =
-          data.error === "Not authenticated"
-            ? "Sign in required to upload documents."
-            : data.error || "File upload failed.";
+          response.status === 413
+            ? "This file is too large to upload. Try a smaller or split copy."
+            : response.status === 401
+              ? "Sign in required to upload documents."
+              : data?.error || "File upload failed.";
 
         failedFiles.push(`${file.name}: ${message}`);
         continue;

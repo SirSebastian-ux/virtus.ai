@@ -37,3 +37,38 @@ test("Customer-facing plans match site names",()=>{
  assert.equal(getVirtusPublicPlanName("trial_guest"),"Trial Guest");
  assert.match(VIRTUS_PROFESSIONAL_CONVERSATION_STANDARD,/highest paid coaching and mentorship tier/);
 });
+
+test("native dialogue turns ground a short user answer in the preceding question", async () => {
+ const { buildVirtusDialogueInput, VIRTUS_COACHING_CONTINUITY } = await import("../lib/virtus-professional-dialogue.mjs");
+ const history = buildVirtusDialogueInput([
+   { role: "system", content: "ignored" },
+   { role: "user", content: "My manager embarrasses me in meetings." },
+   { role: "assistant", content: "What did your manager say in the most recent meeting?" },
+ ]);
+ assert.deepEqual([...history,{role:"user",content:"He said I hadn't done my homework."}], [
+  {role:"user",content:"My manager embarrasses me in meetings."},
+  {role:"assistant",content:"What did your manager say in the most recent meeting?"},
+  {role:"user",content:"He said I hadn't done my homework."}
+ ]);
+ assert.match(VIRTUS_COACHING_CONTINUITY,/one specific, open question/);
+ assert.match(VIRTUS_COACHING_CONTINUITY,/Do not repeat a question already answered/);
+ assert.match(VIRTUS_COACHING_CONTINUITY,/immediate danger or crisis/);
+});
+
+test("bounded history retains the end of the latest assistant turn", async () => {
+ const { buildVirtusDialogueInput } = await import("../lib/virtus-professional-dialogue.mjs");
+ const rows = Array.from({length:40}, (_,i) => ({role:i%2?"assistant":"user", content:"x".repeat(6100)+" What happened?"}));
+ const result=buildVirtusDialogueInput(rows);
+ assert.ok(result.reduce((n,x)=>n+x.content.length,0)<=20000);
+ assert.match(result.at(-1).content,/What happened\?$/);
+ assert.deepEqual(buildVirtusDialogueInput([]),[]);
+});
+
+test("typed chat passes native turns and retains only authenticated attachments after creating the session", async () => {
+ const { readFileSync } = await import("node:fs");
+ const source = readFileSync(new URL("../app/api/chat/route.js", import.meta.url), "utf8");
+ assert.match(source, /input: \[\s*\.\.\.dialogueInput,\s*\{\s*role: "user"/);
+ assert.match(source, /eq\("user_id", userId\)\s*\.in\("id", uploadedFileIds\)/);
+ assert.ok(source.indexOf("active_file_id: firstOwnedId") > source.indexOf("hidden_from_sidebar: activeProjectId ? true"));
+ assert.match(source, /uploadedFileIds.find\(\(id\) => attachedIds.has\(id\)\)/);
+});

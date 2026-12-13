@@ -62,7 +62,9 @@ function getNormalizedMimeType(fileName, providedType) {
     return null;
   }
 
-  const rawType = String(providedType || "").toLowerCase();
+  const rawType = String(providedType || "").toLowerCase().split(";")[0].trim();
+
+  if (extension === "pdf" && rawType === "application/x-pdf") return expectedMime;
 
   if (!rawType || rawType === "application/octet-stream") {
     return expectedMime;
@@ -80,7 +82,8 @@ async function extractTextFromFile({ bytes, fileName, fileType }) {
 
   if (extension === "pdf" || fileType === "application/pdf") {
     const pdfParse = require("pdf-parse/lib/pdf-parse.js");
-    const pdfResult = await pdfParse(Buffer.from(bytes));
+    // The bundled PDF.js parser treats Node Buffers differently from plain bytes.
+    const pdfResult = await pdfParse(new Uint8Array(bytes));
     return pdfResult.text || "";
   }
 
@@ -197,16 +200,30 @@ export async function POST(req) {
       );
     }
 
-    const extractedText = await extractTextFromFile({
-      bytes,
-      fileName: originalFileName,
-      fileType: normalizedFileType,
-    });
+    let extractedText;
+    try {
+      if (normalizedFileType === "application/pdf" &&
+          !Buffer.from(bytes, 0, Math.min(bytes.byteLength, 1024)).includes("%PDF-")) {
+        return Response.json({ error: "This file is not a valid PDF. Re-export it as a PDF and try again." }, { status: 422 });
+      }
+      extractedText = await extractTextFromFile({
+        bytes,
+        fileName: originalFileName,
+        fileType: normalizedFileType,
+      });
+    } catch (error) {
+      if (normalizedFileType !== "application/pdf") throw error;
+      return Response.json({
+        error: error?.name === "PasswordException"
+          ? "This PDF is password-protected. Unlock it and upload a copy."
+          : "We couldn't read this PDF. Re-export it as a text PDF, then try again.",
+      }, { status: 422 });
+    }
 
     if (["application/pdf", EXTENSION_TO_MIME.docx, EXTENSION_TO_MIME.pptx].includes(normalizedFileType) && !String(extractedText || "").trim()) {
       return Response.json(
         { error: normalizedFileType === "application/pdf"
-            ? "This PDF has no extractable text. Scanned PDFs require OCR and are not yet supported."
+            ? "This PDF has no selectable text. Upload a searchable PDF or clear JPG/PNG images of the relevant pages."
             : "This document contains no extractable text." },
         { status: 422 }
       );
