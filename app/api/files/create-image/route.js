@@ -1,3 +1,4 @@
+import { VIRTUS_IMAGE_CREATION_ENABLED } from "@/lib/virtus-feature-availability.mjs";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/lib/supabase-server";
 import {hasOrganizationMentorAccess} from "@/lib/virtus-org-entitlement.mjs";
@@ -42,6 +43,10 @@ Art direction:
 }
 
 export async function POST(req) {
+  if (!VIRTUS_IMAGE_CREATION_ENABLED) {
+    return Response.json({ error: "Virtus AI doesn't create images. You can still upload images for review." }, { status: 410 });
+  }
+
   const imageRateLimit = checkRateLimit({
     key: `file-create-image:${getRateLimitIdentity(req)}`,
     limit: 5,

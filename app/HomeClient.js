@@ -1,5 +1,6 @@
 "use client";
 
+import { VIRTUS_IMAGE_CREATION_ENABLED } from "@/lib/virtus-feature-availability.mjs";
 import SplashScreen from "./components/SplashScreen";
 import LuxuryWelcome from "./components/LuxuryWelcome";
 import FirstThought from "./components/FirstThought";
@@ -4714,7 +4715,7 @@ const attachedFileText =
 
 const userMessage = `${messageToSend}${attachedFileText}`;
 const imageForRequest = guestPastedImage;
-const shouldGenerateImageDirectly = isImageCreationRequest(messageToSend);
+const shouldGenerateImageDirectly = VIRTUS_IMAGE_CREATION_ENABLED && isImageCreationRequest(messageToSend);
 
 setMessage("");
 setLastMessage(userMessage);
@@ -5413,6 +5414,7 @@ const renderAssistantActions = (item, index) => {
         </span>
       </button>
 
+      {VIRTUS_IMAGE_CREATION_ENABLED && (
       <button
         type="button"
         title="Create image file"
@@ -5447,6 +5449,7 @@ const renderAssistantActions = (item, index) => {
           )}
         </span>
       </button>
+      )}
           </div>
         </>
       ) : (
@@ -5454,7 +5457,7 @@ const renderAssistantActions = (item, index) => {
           type="button"
           title="Upgrade to create files"
           onClick={() => {
-            setMessage("File creation is part of Plus and Premium. Upgrade to create Word, PDF, PowerPoint, and image files directly from Virtus answers. Free accounts can continue using chat normally.");
+            setMessage("File creation is part of Trainer and Mentor. Upgrade to create Word, PDF, and PowerPoint files directly from Virtus answers. Free accounts can continue using chat normally.");
             textareaRef.current?.focus();
           }}
           className={iconClass}
@@ -5580,7 +5583,7 @@ const renderAssistantActions = (item, index) => {
                 ["DOCX", "Create Word document"],
                 ["PDF", "Create PDF"],
                 ["PPTX", "Create PowerPoint"],
-                ["IMAGE", "Create image"],
+                ...(VIRTUS_IMAGE_CREATION_ENABLED ? [["IMAGE", "Create image"]] : []),
               ].map(([fileType, label]) => (
                 <button
                   key={fileType}

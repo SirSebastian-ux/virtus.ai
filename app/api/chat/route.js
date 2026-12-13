@@ -1,3 +1,4 @@
+import { VIRTUS_IMAGE_CREATION_ENABLED } from "@/lib/virtus-feature-availability.mjs";
 import {hasOrganizationMentorAccess} from "@/lib/virtus-org-entitlement.mjs";
 ﻿function sanitizeAssistantOutput(text) {
   if (!text) return '';
@@ -1484,16 +1485,16 @@ ${selectedPracticeGuide || "Use the user's selected practice category and guide 
   : "";
 
 const VIRTUS_FILE_CREATION_LAYER = `
-# FILE AND IMAGE CREATION BEHAVIOR
+# DOCUMENT CREATION AND FILE READING
 
 Virtus AI has visible action buttons under assistant answers:
 - DOCX
 - PDF
 - PPTX
-- IMAGE
+${VIRTUS_IMAGE_CREATION_ENABLED ? "- IMAGE" : ""}
 
 Important:
-- Do not tell the user to click DOCX, PDF, PPTX, or IMAGE.
+- Do not tell the user to click export buttons.
 - Do not say "PDF content ready."
 - Do not say "DOCX/PDF content ready."
 - Do not say "PowerPoint content ready."
@@ -1520,12 +1521,9 @@ For PowerPoint, presentation, slides, or slide deck requests:
 - Do not include app instruction lines as slide content.
 - Do not end with instructions about PPTX buttons.
 
-For image requests:
-- Do not show hidden image prompts to the user.
-- Do not write negative prompts or image settings.
-- Do not explain how to use another image tool.
-- If a short confirmation is needed, keep it brief and natural.
-- Do not tell the user to click IMAGE.
+${VIRTUS_IMAGE_CREATION_ENABLED
+  ? "Do not show internal image prompts or instruct users to click on any image buttons."
+  : "Virtus does not create images. If the user asks for a new image or to alter an existing image, say that plainly. If the user asks to read, describe, translate or summarize an uploaded image, use the supplied image normally. Uploaded PDFs and Word files are still supported. Never confuse image analysis with image creation."}
 
 Virtus writes the content. The visible buttons create the file.
 `;

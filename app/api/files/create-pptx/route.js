@@ -1,3 +1,4 @@
+import { VIRTUS_IMAGE_CREATION_ENABLED } from "@/lib/virtus-feature-availability.mjs";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/lib/supabase-server";
 import {hasOrganizationMentorAccess} from "@/lib/virtus-org-entitlement.mjs";
@@ -430,7 +431,7 @@ Visual style:
 }
 
 async function generatePresentationImageData({ title, content }) {
-  if (!process.env.OPENAI_API_KEY) {
+  if (!VIRTUS_IMAGE_CREATION_ENABLED || !process.env.OPENAI_API_KEY) {
     return null;
   }
 
@@ -794,7 +795,7 @@ export async function POST(req) {
       return Response.json(
         {
           error:
-            "File creation is available on Plus and Premium. Free accounts cannot create Word, PDF, PowerPoint, or image files.",
+            "Word, PDF, and PowerPoint exports are available on Trainer and Mentor.",
         },
         { status: 403 }
       );
