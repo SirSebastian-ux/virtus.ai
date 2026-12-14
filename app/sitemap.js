@@ -6,6 +6,7 @@ export default function sitemap() {
     "/install",
     "/resources",
     "/resources/how-to-respond-to-we-need-to-talk",
+    "/resources/how-to-ask-your-manager-which-task-comes-first",
     "/pricing",
     "/privacy",
     "/terms",
