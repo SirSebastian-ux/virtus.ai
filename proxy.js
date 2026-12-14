@@ -1,3 +1,4 @@
+import { hideCompanionFromPublic } from "@/lib/virtus-admin-identity.mjs";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 
@@ -31,7 +32,15 @@ export async function proxy(request) {
     }
   );
 
-  await supabase.auth.getUser();
+  const { data: { user }, error } = await supabase.auth.getUser();
+
+  if (hideCompanionFromPublic(request.nextUrl.pathname, error ? null : user)) {
+    const privatePage = NextResponse.redirect(new URL("/", request.url));
+    privatePage.headers.set("Cache-Control", "private, no-store");
+    privatePage.headers.set("X-Robots-Tag", "noindex");
+    for (const cookie of response.cookies.getAll()) privatePage.cookies.set(cookie);
+    return privatePage;
+  }
 
   return response;
 }
