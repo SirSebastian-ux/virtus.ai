@@ -7,6 +7,7 @@ export default function sitemap() {
     "/resources",
     "/resources/how-to-respond-to-we-need-to-talk",
     "/resources/how-to-ask-your-manager-which-task-comes-first",
+    "/resources/how-to-respond-to-vague-feedback-at-work",
     "/pricing",
     "/privacy",
     "/terms",

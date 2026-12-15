@@ -11,6 +11,11 @@ export default function ResourcesPage() {
     <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a></nav>
     <p className={styles.kicker}>Virtus AI</p>
     <h1 className={styles.title}>Resources</h1>
+    <a className={styles.card} href="/resources/how-to-respond-to-vague-feedback-at-work" style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>How to Respond to Vague Feedback at Work</strong>
+      Ask for one example, clarify what good looks like, and choose one change to try.
+    </a>
     <a className={styles.card} href="/resources/how-to-ask-your-manager-which-task-comes-first" style={{marginBottom:16}}>
       <span>Workplace conversations</span>
       <strong>How to Ask Your Manager Which Task Comes First</strong>
