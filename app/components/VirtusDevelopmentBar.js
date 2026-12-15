@@ -111,9 +111,9 @@ export default function VirtusDevelopmentBar() {
         <span className="text-xs font-semibold tracking-wide text-[#e9c681]">VIRTUS DEVELOPMENT</span>
         <button type="button" onClick={() => setExpanded(false)} aria-label="Close development details" className="text-lg text-[#e9c681]">x</button>
       </div>
-      <p className="mt-2 text-2xl font-semibold text-white">{baselinePending ? "Baseline pending" : percent + "%"}</p>
-      <p className="text-xs text-[#e4c88f]">{baselinePending ? "Development Index: baseline pending" : "Development Index: Stage " + summary.indexStage + " of 6"}</p>
-      {baselinePending && <p className="mt-2 text-xs leading-5 text-[#d4ded9]">Your earlier reviews are preserved. The new eight-domain competency assessment has not established a level for this account yet.</p>}
+      <p className="mt-2 text-2xl font-semibold text-white">{baselinePending ? "Your progress starts here" : percent + "%"}</p>
+      <p className="text-xs text-[#e4c88f]">{baselinePending ? "No starting level yet" : "Development Index: Stage " + summary.indexStage + " of 6"}</p>
+      {baselinePending && <p className="mt-2 text-xs leading-5 text-[#d4ded9]">Your earlier reviews are still saved. There’s nothing you need to do right now.</p>}
       {activityCount !== null && <p className="mt-2 text-xs text-[#f1cf84]">{activityCount.toLocaleString()} recorded chat messages; participation is tracked separately from demonstrated competency.</p>}
       <p className="mt-2 text-xs text-[#f1cf84]">Gradual journey movement: {summary.journeyDelta > 0 ? "+" : ""}{journeyChange} percentage points since baseline</p>
       <p className="mt-2 text-xs leading-5 text-[#d4ded9]">

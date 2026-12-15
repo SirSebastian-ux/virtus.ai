@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DEVELOPMENT_DOMAINS, selfRatedTrajectory } from "@/lib/virtus-development.mjs";
 import { membershipCapabilities } from "@/lib/virtus-membership.mjs";
 import { developmentExercise } from "@/lib/virtus-development-pathways.mjs";
@@ -35,8 +35,14 @@ export default function DevelopmentWorkspace() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [notice, setNotice] = useState("");
   const [creating, setCreating] = useState(false);
+  const goalTitleRef = useRef(null);
+
+  useEffect(() => {
+    if (creating) goalTitleRef.current?.focus();
+  }, [creating]);
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/account/development", { cache: "no-store" });
@@ -53,7 +59,7 @@ export default function DevelopmentWorkspace() {
     fetch("/api/account/development", { cache: "no-store" })
       .then(async (r) => { const body = await r.json(); if (!r.ok) throw new Error(body.error || "Unable to load."); return body; })
       .then((body) => { if (!active) return; setGoals(body.goals || []); setCheckins(body.checkins || []); setMembership(body.membership || membershipCapabilities("free")); setServerTimestamp(Date.parse(body.serverTime || "") || 0); })
-      .catch((e) => { if (active) setError(e.message); })
+      .catch((e) => { if (active) setLoadError(e.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
@@ -74,7 +80,7 @@ export default function DevelopmentWorkspace() {
   }
 
   const activeGoalsCount = goals.filter((goal) => goal.status === "active").length;
-  const canAddGoal = !loading && membership.canCreateDevelopmentGoals &&
+  const canAddGoal = !loading && !loadError && membership.canCreateDevelopmentGoals &&
     activeGoalsCount < membership.maxActiveGoals;
   return (
     <section className="mt-6 rounded-3xl border border-[#d8bd85]/50 bg-gradient-to-br from-[#06392e] to-[#071d1c] p-5 text-[#f6f1e4] sm:p-7">
@@ -84,21 +90,32 @@ export default function DevelopmentWorkspace() {
           <h2 className="mt-2 font-serif text-2xl text-[#f7e4b1]">My Development</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#d1dfd5]">Define an observable behavior, choose how you want to respond, and review what actually happens. Your goals and ratings are authored by you—not inferred diagnoses.</p>
         </div>
-        <button type="button" disabled={!canAddGoal && !creating} onClick={() => setCreating((v) => !v)}
-          className="rounded-xl bg-[#e8ca87] px-4 py-3 text-sm font-bold text-[#082820] disabled:cursor-not-allowed disabled:opacity-45">
-          {creating ? "Close goal form" : "+ Define a goal"}
-        </button>
+        {(canAddGoal || creating) && (
+          <button type="button" aria-expanded={creating} onClick={() => setCreating((v) => !v)}
+            className="rounded-xl bg-[#e8ca87] px-4 py-3 text-sm font-bold text-[#082820]">
+            {creating ? "Close goal form" : "+ Define a goal"}
+          </button>
+        )}
       </div>
-      {!loading && (
+      {!loading && !loadError && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d8bd85]/35 bg-[#092d27]/80 px-4 py-3">
           <p className="text-sm text-[#e9dfc1]"><strong>{membership.publicName}</strong> ·
             {activeGoalsCount}/{membership.maxActiveGoals} active development goals ·
             {membership.programDays.length ? ` ${membership.programDays.join("/")} day pathways` : " Upgrade to start a pathway"}
           </p>
-          {!canAddGoal && <Link href="/upgrade" className="text-sm font-semibold text-[#f5d99e] underline underline-offset-4">View membership options</Link>}
+          {!membership.canCreateDevelopmentGoals ? (
+            <div className="w-full text-sm text-[#e9dfc1]">
+              <p>Saving a goal is included with a membership. You don’t need to set a goal to start.</p>
+              <Link href="/" className="mr-4 inline-flex min-h-9 items-center font-semibold text-[#f5d99e] underline underline-offset-4">Back to Virtus</Link>
+              <Link href="/upgrade" className="inline-flex min-h-9 items-center text-[#e9dfc1] underline underline-offset-4">View membership options</Link>
+            </div>
+          ) : !canAddGoal && (
+            <p className="w-full text-sm text-[#e9dfc1]">You’ve reached your active goal limit. Complete or pause a goal to add another.</p>
+          )}
         </div>
       )}
       {loading && <p className="mt-4 text-sm">Loading development records...</p>}
+      {loadError && <p role="alert" className="mt-4 rounded-lg border border-red-400/60 bg-red-950/30 p-3 text-sm text-red-100">We couldn’t load your goals. Refresh the page to try again.</p>}
       {error && <p role="alert" className="mt-4 rounded-lg border border-red-400/60 bg-red-950/30 p-3 text-sm text-red-100">{error}</p>}
       {notice && <p role="status" className="mt-4 text-sm text-emerald-200">{notice}</p>}
       {creating && (
@@ -111,7 +128,7 @@ export default function DevelopmentWorkspace() {
             </select>
           </label>
           <label className="text-sm">Goal title
-            <input required minLength={4} maxLength={120} value={goalForm.title} onChange={(e) => setGoalForm({...goalForm,title:e.target.value})}
+            <input ref={goalTitleRef} required minLength={4} maxLength={120} value={goalForm.title} onChange={(e) => setGoalForm({...goalForm,title:e.target.value})}
               className="mt-2 w-full rounded-lg border border-[#9e9165] bg-[#0d3730] p-3 text-white" placeholder="e.g. Respond calmly to disagreement" />
           </label>
           <label className="text-sm">Development area
@@ -140,7 +157,7 @@ export default function DevelopmentWorkspace() {
         </form>
       )}
       <div className="mt-5 space-y-4">
-        {goals.length === 0 && !loading && <p className="rounded-xl border border-[#cfb576]/30 p-4 text-sm text-[#d1dfd5]">No development goals yet. Start with one situation in which you want to respond differently.</p>}
+        {goals.length === 0 && !loading && !loadError && membership.canCreateDevelopmentGoals && <p className="rounded-xl border border-[#cfb576]/30 p-4 text-sm text-[#d1dfd5]">No development goals yet. Start with one situation in which you want to respond differently.</p>}
         {goals.map((goal) => {
           const records = checkins.filter((item) => item.goal_id === goal.id);
           const points = selfRatedTrajectory(goal, records);

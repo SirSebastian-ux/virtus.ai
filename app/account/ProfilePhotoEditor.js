@@ -84,9 +84,9 @@ export default function ProfilePhotoEditor() {
 
   return (
     <form onSubmit={upload} className="virtus-profile-photo-card rounded-2xl border border-[#d8bd85]/30 bg-[#102b28] p-5">
-      <h3 className="text-lg font-semibold text-[#f7edda]">Profile photograph</h3>
+      <h3 className="text-lg font-semibold text-[#f7edda]">Profile photo (optional)</h3>
       <p className="mt-2 text-sm leading-6 text-[#bdd2c9]">
-        Add a private photograph to personalize your Virtus profile. Supported: JPEG, PNG or WebP (maximum 2 MB).
+        You can use Virtus without a photo. If you choose to add one, use JPEG, PNG or WebP up to 2 MB.
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-5">
         <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#e3bd79]/60 bg-[#051e1b]">

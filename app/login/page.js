@@ -34,6 +34,29 @@ export default function LoginPage() {
   const [mode, setMode] = useState("login");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [confirmationEmail, setConfirmationEmail] = useState("");
+  const [resending, setResending] = useState(false);
+
+  async function resendConfirmation() {
+    if (!confirmationEmail || resending || loading) return;
+    setResending(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: confirmationEmail,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(rememberNextPath())}`,
+        },
+      });
+      setMessage(error
+        ? "We couldn’t resend the link just now. Wait a moment and try again."
+        : "Check your inbox and spam folder for a new confirmation link. You don’t need to create another account.");
+    } catch {
+      setMessage("We couldn’t resend the link just now. Wait a moment and try again.");
+    } finally {
+      setResending(false);
+    }
+  }
 
   // Authentication remains valid when Android Back restores an older login URL.
   // Never show the sign-in form to an already signed-in user.
@@ -79,11 +102,13 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setMessage("");
+    setConfirmationEmail("");
+    const address = email.trim();
 
     try {
       if (mode === "signup") {
         const { error } = await supabase.auth.signUp({
-          email,
+          email: address,
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(rememberNextPath())}`,
@@ -94,17 +119,22 @@ export default function LoginPage() {
           setMessage("Error: " + error.message);
         } else {
           setMessage("Account created. Check your email and confirm your account. After confirmation, Virtus will return you to the page you opened.");
-          setEmail("");
+          setConfirmationEmail(address);
           setPassword("");
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
-          email,
+          email: address,
           password,
         });
 
         if (error) {
-          setMessage(error.message);
+          if (error.code === "email_not_confirmed" || /email not confirmed/i.test(error.message)) {
+            setConfirmationEmail(address);
+            setMessage("Confirm your email before signing in. Check your inbox and spam folder, or request a new link below.");
+          } else {
+            setMessage(error.message);
+          }
         } else {
           const guestId =
             typeof window !== "undefined"
@@ -160,14 +190,15 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="bg-[#0b211f]/65 rounded-2xl border border-[#d8bd85]/20 px-4 py-4 shadow-sm shadow-sky-950/10">
-            <label className="block text-xs uppercase tracking-[0.18em] text-[#d8bd85]">
+            <label htmlFor="virtus-login-email" className="block text-xs uppercase tracking-[0.18em] text-[#d8bd85]">
               Email
             </label>
-<input
-  type="email"
-  pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
+            <input
+              id="virtus-login-email"
+              type="email"
+              autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); setConfirmationEmail(""); }}
               className="bg-[#081b1a] text-[#f5f3ec] placeholder:text-[#8daba5] focus:border-[#d8bd85] mt-3 w-full rounded-2xl border border-[#d8bd85]/30 px-4 py-3 text-sm outline-none transition"
               placeholder="you@example.com"
               required
@@ -225,10 +256,17 @@ export default function LoginPage() {
         </form>
 
         {message ? (
-          <p className="virtus-theme-card mt-4 rounded-2xl border border-[#d8bd85]/20 px-4 py-3 text-sm virtus-theme-title">
+          <p role="status" className="virtus-theme-card mt-4 rounded-2xl border border-[#d8bd85]/20 px-4 py-3 text-sm virtus-theme-title">
             {message}
           </p>
         ) : null}
+
+        {confirmationEmail && (
+          <button type="button" onClick={resendConfirmation} disabled={resending || loading}
+            className="mt-3 block min-h-9 rounded-lg border border-[#d8bd85]/40 px-3 py-2 text-sm text-[#f5e0aa] disabled:opacity-50">
+            {resending ? "Sending link…" : "Resend confirmation email"}
+          </button>
+        )}
 
         {mode === "login" ? (
           <a
@@ -244,6 +282,7 @@ export default function LoginPage() {
           onClick={() => {
             setMode(mode === "login" ? "signup" : "login");
             setMessage("");
+            setConfirmationEmail("");
           }}
           className="mt-6 block text-sm text-[#d8bd85] transition hover:text-[#f5e0aa]"
         >

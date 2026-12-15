@@ -6872,7 +6872,11 @@ if (data.conversation) {
     )}
 
     <div className="virtus-luxury-plan-actions ml-auto flex flex-wrap shrink-0 items-center justify-end" data-guest={!isAuthenticated}>
-      {!isAuthenticated && <span className="virtus-mobile-guest-status md:hidden">Guest preview</span>}
+      {!isAuthenticated && (
+        <Link href="/login?next=/" className="virtus-guest-sign-in inline-flex min-h-9 shrink-0 items-center rounded-full border border-[#d8bd85]/45 px-3 text-xs font-semibold text-[#ebd6a3] hover:border-[#d8bd85] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d8bd85]">
+          Sign in
+        </Link>
+      )}
       <div className="virtus-plan-development-stack">
       <Link
         href="/upgrade"
@@ -6885,7 +6889,7 @@ if (data.conversation) {
       </div>
 
       {isTrialGuestExpired && (
-        <p className="mt-2 text-xs text-sky-300/70">
+        <p className="mt-2 hidden text-xs text-sky-300/70 md:block">
           Sign in to continue.
         </p>
       )}
