@@ -11,6 +11,11 @@ export default function ResourcesPage() {
     <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a></nav>
     <p className={styles.kicker}>Virtus AI</p>
     <h1 className={styles.title}>Resources</h1>
+    <a className={styles.card} href="/resources/how-to-ask-for-help-at-work-before-a-deadline-slips" style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>How to Ask for Help at Work Before a Deadline Slips</strong>
+      Know when to ask, what to say, and how to flag a deadline risk.
+    </a>
     <a className={styles.card} href="/resources/how-to-respond-to-vague-feedback-at-work" style={{marginBottom:16}}>
       <span>Workplace conversations</span>
       <strong>How to Respond to Vague Feedback at Work</strong>
