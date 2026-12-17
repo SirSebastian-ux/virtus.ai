@@ -9,6 +9,7 @@ export default function sitemap() {
     "/resources/how-to-ask-your-manager-which-task-comes-first",
     "/resources/how-to-respond-to-vague-feedback-at-work",
     "/resources/how-to-ask-for-help-at-work-before-a-deadline-slips",
+    "/resources/what-to-say-when-youre-interrupted-in-a-meeting",
     "/pricing",
     "/privacy",
     "/terms",
