@@ -10,6 +10,7 @@ export default function sitemap() {
     "/resources/how-to-respond-to-vague-feedback-at-work",
     "/resources/how-to-ask-for-help-at-work-before-a-deadline-slips",
     "/resources/what-to-say-when-youre-interrupted-in-a-meeting",
+    "/resources/what-to-say-when-you-dont-know-the-answer-in-a-meeting",
     "/pricing",
     "/privacy",
     "/terms",

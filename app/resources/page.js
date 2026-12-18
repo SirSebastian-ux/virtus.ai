@@ -11,6 +11,11 @@ export default function ResourcesPage() {
     <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a></nav>
     <p className={styles.kicker}>Virtus AI</p>
     <h1 className={styles.title}>Resources</h1>
+    <a className={styles.card} href="/resources/what-to-say-when-you-dont-know-the-answer-in-a-meeting" style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>{"What to Say When You Don’t Know the Answer in a Meeting"}</strong>
+      Say what you know, what you still need to check, and when you’ll update the team.
+    </a>
     <a className={styles.card} href="/resources/what-to-say-when-youre-interrupted-in-a-meeting" style={{marginBottom:16}}>
       <span>Workplace conversations</span>
       <strong>{"What to Say When You’re Interrupted in a Meeting"}</strong>
