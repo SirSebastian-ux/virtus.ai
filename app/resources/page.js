@@ -11,6 +11,11 @@ export default function ResourcesPage() {
     <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a></nav>
     <p className={styles.kicker}>Virtus AI</p>
     <h1 className={styles.title}>Resources</h1>
+    <a className={styles.card} href="/resources/what-to-say-when-someone-takes-credit-for-your-work" style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>{"What to Say When Someone Takes Credit for Your Work"}</strong>
+      Practical phrases to clarify your contribution at work, correct the record after a meeting, and respond if it happens again.
+    </a>
     <a className={styles.card} href="/resources/what-to-say-when-you-dont-know-the-answer-in-a-meeting" style={{marginBottom:16}}>
       <span>Workplace conversations</span>
       <strong>{"What to Say When You Don’t Know the Answer in a Meeting"}</strong>
