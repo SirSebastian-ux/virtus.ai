@@ -12,6 +12,7 @@ export default function sitemap() {
     "/resources/what-to-say-when-youre-interrupted-in-a-meeting",
     "/resources/what-to-say-when-you-dont-know-the-answer-in-a-meeting",
     "/resources/what-to-say-when-someone-takes-credit-for-your-work",
+    "/resources/how-to-follow-up-when-a-coworker-doesnt-reply",
     "/pricing",
     "/privacy",
     "/terms",
