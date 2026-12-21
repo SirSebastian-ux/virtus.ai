@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "./resource.module.css";
 
 export const metadata = {
@@ -8,9 +9,14 @@ export const metadata = {
 
 export default function ResourcesPage() {
   return <main className={styles.shell}><div className={styles.wrap}>
-    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a></nav>
+    <nav className={styles.nav} aria-label="Resources navigation"><Link href="/">Virtus AI</Link></nav>
     <p className={styles.kicker}>Virtus AI</p>
     <h1 className={styles.title}>Resources</h1>
+    <a className={styles.card} href="/resources/what-to-say-when-instructions-at-work-are-unclear" style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>What to Say When Instructions at Work Are Unclear</strong>
+      Ask one useful question, share a small sample, and avoid doing the wrong work twice.
+    </a>
     <a className={styles.card} href="/resources/how-to-follow-up-when-a-coworker-doesnt-reply" style={{marginBottom:16}}>
       <span>Workplace conversations</span>
       <strong>{"How to Follow Up When a Coworker Doesn’t Reply"}</strong>
