@@ -12,6 +12,11 @@ export default function ResourcesPage() {
     <nav className={styles.nav} aria-label="Resources navigation"><Link href="/">Virtus AI</Link></nav>
     <p className={styles.kicker}>Virtus AI</p>
     <h1 className={styles.title}>Resources</h1>
+    <a className={styles.card} href="/resources/what-to-say-when-you-change-your-mind-at-work" style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>{"What to Say at Work When You Change Your Mind"}</strong>
+      Use these scripts to explain a changed recommendation at work, own a mistake, and tell your team what to do next.
+    </a>
     <a className={styles.card} href="/resources/what-to-say-when-instructions-at-work-are-unclear" style={{marginBottom:16}}>
       <span>Workplace conversations</span>
       <strong>What to Say When Instructions at Work Are Unclear</strong>

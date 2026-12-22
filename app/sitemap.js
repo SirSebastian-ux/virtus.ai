@@ -14,6 +14,7 @@ export default function sitemap() {
     "/resources/what-to-say-when-someone-takes-credit-for-your-work",
     "/resources/how-to-follow-up-when-a-coworker-doesnt-reply",
     "/resources/what-to-say-when-instructions-at-work-are-unclear",
+    "/resources/what-to-say-when-you-change-your-mind-at-work",
     "/pricing",
     "/privacy",
     "/terms",
