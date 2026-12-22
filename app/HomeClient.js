@@ -2247,7 +2247,10 @@ const handleCaptureMicrophoneClick = async () => {
   const paymentSuccess = searchParams.get("success") === "true";
   const currentDailyMessagesUsed = currentAccess?.dailyMessagesUsed ?? 0;
 
-  const isDailyLimitReached = !["plus", "premium"].includes(currentAccess?.plan) && currentDailyMessageLimit !== null && currentDailyMessageLimit !== undefined && currentDailyMessagesUsed >= currentDailyMessageLimit;
+  const isMembershipRequired = isAuthenticated && currentAccess?.plan === "free";
+  const isDailyLimitReached = !["plus", "premium"].includes(currentAccess?.plan) &&
+    Number.isFinite(currentDailyMessageLimit) && currentDailyMessageLimit > 0 &&
+    currentDailyMessagesUsed >= currentDailyMessageLimit;
   const isTrialGuestExpired =
     !isAuthenticated &&
     currentAccess?.plan === "trial_guest" &&
@@ -3560,9 +3563,10 @@ const handleCaptureMicrophoneClick = async () => {
   // Presentation names only: keep existing billing and authorization keys unchanged.
   const displayPlanLabel =
     !isAuthenticated ? "Trial Guest" :
+    !currentAccess ? "Checking access…" :
     currentPlanKey === "premium" ? "Mentor" :
     currentPlanKey === "plus" ? "Trainer" :
-    currentPlanKey === "free" ? "Membership required" :
+    currentPlanKey === "free" ? "No active coaching membership" :
     currentAccess?.label ?? fallbackPlanPolicy.label;
   const displayUpgradeLabel =
     currentAccess?.upgradeLabel ?? fallbackPlanPolicy.upgradeLabel;
@@ -5706,7 +5710,7 @@ const renderAssistantActions = (item, index) => {
     loadUploadedFiles();
   }
   function useLuxuryPrompt(prompt) {
-    if (loading || isDailyLimitReached || isTrialGuestExpired) return;
+    if (loading || isMembershipRequired || isDailyLimitReached || isTrialGuestExpired) return;
     setMessage(prompt);
     setLuxuryActiveNav("chat");
     requestAnimationFrame(() => {
@@ -6882,7 +6886,7 @@ if (data.conversation) {
         href="/upgrade"
         className="virtus-luxury-plan-pill select-text"
       >
-        <span aria-hidden="true" className="virtus-luxury-plan-sparkle">✦</span><span className="virtus-luxury-plan-label">{currentPlanKey === "free" ? "Free access ended — Choose membership" : `Your plan: ${displayPlanLabel}`}</span>
+        <span aria-hidden="true" className="virtus-luxury-plan-sparkle">✦</span><span className="virtus-luxury-plan-label">{isMembershipRequired ? displayPlanLabel : `Your plan: ${displayPlanLabel}`}</span>
       </Link>
 
       <div id="virtus-development-header-slot" className="virtus-development-header-slot empty:hidden md:hidden" />
@@ -7312,7 +7316,7 @@ setRegenerating(true);
           setDismissedFloatingSuggestions(true);
           useLuxuryPrompt(prompt);
         }}
-        disabled={loading || isDailyLimitReached || isTrialGuestExpired}
+        disabled={loading || isMembershipRequired || isDailyLimitReached || isTrialGuestExpired}
         composing={dismissedFloatingSuggestions || Boolean(message) || listening || voiceTranscribing}
       />
     ) : (
@@ -7461,19 +7465,15 @@ setRegenerating(true);
 className="virtus-growing-composer-input block w-full min-h-[44px] max-h-[176px] resize-none overflow-y-auto rounded-[26px] bg-transparent pl-14 pr-28 py-3 text-sm leading-5 md:pl-16 md:pr-32 text-gray-100 placeholder:text-zinc-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
     placeholder={
     isTrialGuestExpired
-      ? "Your Trial Guest access has ended. Create a free account or choose Plus or Premium to continue."
+      ? "Your guest trial has ended. Sign in or choose Life Coach, Trainer, or Mentor."
+      : isMembershipRequired
+      ? "Choose Life Coach, Trainer, or Mentor to use coaching."
       : isDailyLimitReached
-      ? currentPlanKey === "trial_guest"
-      ? "Trial Guest daily sample limit reached. Create a free account or choose Plus or Premium to continue."
-      : currentPlanKey === "free"
-      ? "Free daily limit reached. Plus unlocks more daily use and stronger coaching."
-      : currentPlanKey === "plus"
-      ? "Plus daily limit reached. Premium / Virtus Prime unlocks unlimited daily use."
-      : "Daily limit reached for your current plan"
+      ? "You’ve used today’s coaching messages. Come back tomorrow."
       : activeProject?.title ? `New chat in ${activeProject.title}...` : "Ask Virtus anything..."
   }
   value={message}
-  disabled={loading || isDailyLimitReached || isTrialGuestExpired}
+  disabled={loading || isMembershipRequired || isDailyLimitReached || isTrialGuestExpired}
   onChange={(e) => setMessage(e.target.value)}
   onPaste={handleGlobalChatPaste}
   onKeyDown={(e) => {
@@ -7527,7 +7527,7 @@ className="virtus-growing-composer-input block w-full min-h-[44px] max-h-[176px]
                       Enter
                     </span>
                   <button
-  disabled={isDailyLimitReached}
+  disabled={isMembershipRequired || isDailyLimitReached}
   onClick={() => {
     if (loading) {
       setShouldAutoScroll(false);
