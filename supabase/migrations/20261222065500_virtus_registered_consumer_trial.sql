@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS public.virtus_registered_trial_guest_claims (
   claimed_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE public.virtus_registered_trial_guest_claims ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.virtus_registered_trial_guest_claims FROM public, anon, authenticated;
+REVOKE ALL ON public.virtus_registered_trial_guest_claims FROM public, anon, authenticated, service_role;
 GRANT SELECT ON public.virtus_registered_trial_guest_claims TO service_role;
 
 CREATE OR REPLACE FUNCTION public.virtus_activate_registered_trial(
@@ -31,7 +31,8 @@ BEGIN
     RETURN 'ineligible';
   END IF;
   SELECT id, created_at, email_confirmed_at INTO v_user FROM auth.users WHERE id = p_user_id;
-  IF NOT FOUND OR v_user.email_confirmed_at IS NULL OR v_user.created_at < p_rollout_cutoff THEN
+  IF NOT FOUND OR v_user.email_confirmed_at IS NULL OR v_user.created_at IS NULL
+     OR v_user.created_at < p_rollout_cutoff THEN
     RETURN 'ineligible';
   END IF;
   INSERT INTO public.profiles(id, plan, plan_status)

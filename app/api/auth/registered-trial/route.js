@@ -17,7 +17,8 @@ export async function POST(req) {
     const { data: { user }, error } = await userClient.auth.getUser();
     if (error || !user?.id || user.is_anonymous || !user.email_confirmed_at)
       return reply({ error: "Confirmed account required" }, 401);
-    if (Date.parse(user.created_at) < Date.parse(cutoff)) return reply({ activation: "ineligible" });
+    const createdAt = Date.parse(user.created_at);
+    if (!Number.isFinite(createdAt) || createdAt < Date.parse(cutoff)) return reply({ activation: "ineligible" });
     const adminClient = createAdminClient();
     if (await hasOrganizationMentorAccess({ userId: user.id, userClient, adminClient }))
       return reply({ activation: "unchanged" });
