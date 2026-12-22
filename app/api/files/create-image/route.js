@@ -1,3 +1,4 @@
+import { pausedVirtusGeneration } from "@/lib/virtus-output-formats.mjs";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/lib/supabase-server";
 import {hasOrganizationMentorAccess} from "@/lib/virtus-org-entitlement.mjs";
@@ -42,6 +43,9 @@ Art direction:
 }
 
 export async function POST(req) {
+  const paused = pausedVirtusGeneration("image");
+  if (paused) return paused;
+
   const imageRateLimit = checkRateLimit({
     key: `file-create-image:${getRateLimitIdentity(req)}`,
     limit: 5,

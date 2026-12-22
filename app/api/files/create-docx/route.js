@@ -439,7 +439,7 @@ export async function POST(req) {
       return Response.json(
         {
           error:
-            "File creation is available on Plus and Premium. Free accounts cannot create Word, PDF, PowerPoint, or image files.",
+            "An active Trainer or Mentor plan is required to create Word or PDF files.",
         },
         { status: 403 }
       );

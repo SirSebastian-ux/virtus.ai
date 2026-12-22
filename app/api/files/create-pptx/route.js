@@ -1,3 +1,4 @@
+import { pausedVirtusGeneration } from "@/lib/virtus-output-formats.mjs";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/lib/supabase-server";
 import {hasOrganizationMentorAccess} from "@/lib/virtus-org-entitlement.mjs";
@@ -753,6 +754,9 @@ async function createPptxBuffer({ title, content }) {
 }
 
 export async function POST(req) {
+  const paused = pausedVirtusGeneration("pptx");
+  if (paused) return paused;
+
   const pptxRateLimit = checkRateLimit({
     key: `file-create-pptx:${getRateLimitIdentity(req)}`,
     limit: 5,

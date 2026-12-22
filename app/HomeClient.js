@@ -4544,138 +4544,6 @@ async function handleCreatePdfFile({ title, content, fileName }) {
   }
 }
 
-async function handleCreatePptxFile({ title, content, fileName }) {
-  const cleanContent = String(content || "").trim();
-
-  if (!cleanContent) {
-    setFileNotice("There is no content to create a PowerPoint presentation from.");
-    return;
-  }
-
-  setFileNotice("");
-
-  try {
-    const response = await fetch("/api/files/create-pptx", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        title: title || "Virtus Presentation",
-        content: cleanContent,
-        fileName: fileName || title || "virtus-presentation",
-      }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      setFileNotice(
-        data.error === "Not authenticated"
-          ? "Sign in required to create PowerPoint presentations."
-          : data.error || "PowerPoint creation failed."
-      );
-      return;
-    }
-
-    await loadUploadedFiles();
-
-    if (data.file?.id) {
-      window.location.href = `/api/files/download?fileId=${encodeURIComponent(
-        data.file.id
-      )}`;
-    }
-
-    setShowDocumentLibrary(false);
-    setShowFileMenu(false);
-  } catch (error) {
-    setFileNotice(error.message || "PowerPoint creation failed.");
-  }
-}
-
-
-function isImageCreationRequest(text) {
-  const clean = String(text || "").toLowerCase();
-
-  if (/\b(do not|don't|dont|no)\s+(create|generate|make|draw)\b.{0,40}\b(image|picture|visual|illustration|photo)\b/i.test(clean)) {
-    return false;
-  }
-
-  return /\b(create|generate|make|draw)\b.{0,60}\b(image|picture|visual|illustration|photo)\b/i.test(clean);
-}
-
-async function handleCreateImageFile({ title, content, fileName }) {
-  const cleanContent = String(content || "").trim();
-
-  if (!cleanContent) {
-    setFileNotice("There is no content to create an image from.");
-    return;
-  }
-
-  setFileNotice("");
-
-  try {
-    const response = await fetch("/api/files/create-image", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        title: title || "Virtus AI Image",
-        content: cleanContent,
-        fileName: fileName || title || "virtus-image",
-      }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      setFileNotice(
-        data.error === "Not authenticated"
-          ? "Sign in required to create images."
-          : data.error || "Image creation failed."
-      );
-      return;
-    }
-
-    await loadUploadedFiles();
-
-    if (data.file?.id) {
-      setConversation((prev) => {
-        const next = [...prev];
-        const lastIndex = next.length - 1;
-
-        if (
-          lastIndex >= 0 &&
-          next[lastIndex]?.role === "assistant" &&
-          !next[lastIndex]?.text?.trim()
-        ) {
-          next[lastIndex] = {
-            role: "assistant",
-            text: "",
-            generatedImage: data.file,
-          };
-
-          return next;
-        }
-
-        return [
-          ...next,
-          {
-            role: "assistant",
-            text: "",
-            generatedImage: data.file,
-          },
-        ];
-      });
-    }
-
-    setShowDocumentLibrary(false);
-    setShowFileMenu(false);
-  } catch (error) {
-    setFileNotice(error.message || "Image creation failed.");
-  }
-}
 async function sendMessage(overrideMessage = null, overridePracticeMode = null, options = {}) {
   const sendOptions = options || {};
   const messageToSend =
@@ -4740,7 +4608,6 @@ const attachedFileText =
 
 const userMessage = `${messageToSend}${attachedFileText}`;
 const imageForRequest = guestPastedImage;
-const shouldGenerateImageDirectly = isImageCreationRequest(messageToSend);
 
 setMessage("");
 setLastMessage(userMessage);
@@ -4754,20 +4621,6 @@ setLoading(true);
   setStreamingReply("");
 
     try {
-      if (shouldGenerateImageDirectly) {
-        await handleCreateImageFile({
-          title: getGeneratedDocumentTitle(messageToSend),
-          content: `${conversation.slice(-12).map((item) => `${item.role}: ${String(item.text || "").slice(0, 1300)}`).join("\n")}\n\nCURRENT IMAGE REQUEST: ${messageToSend}`.slice(-9500),
-          fileName: getGeneratedDocumentTitle(messageToSend),
-        });
-
-        setLoading(false);
-        setReply("");
-        setStreamingReply("");
-        setIsPracticeMode(null);
-        return;
-      }
-
       let guestId = null;
 
       if (!isAuthenticated) {
@@ -5408,71 +5261,6 @@ const renderAssistantActions = (item, index) => {
         </span>
       </button>
 
-      <button
-        type="button"
-        title="Create PowerPoint file"
-        disabled={!!creatingFileType}
-        onClick={async () => {
-          if (!beginFileCreation("PPTX")) return;
-
-          try {
-            const documentTitle = getGeneratedDocumentTitle(item.text);
-
-            await handleCreatePptxFile({
-              title: documentTitle,
-              content: item.text || "",
-              fileName: documentTitle,
-            });
-          } finally {
-            endFileCreation();
-          }
-        }}
-        className={iconClass}
-        aria-label="Create PowerPoint presentation from Virtus answer"
-      >
-        <span className="inline-flex min-w-[34px] items-center justify-center text-[10px] font-semibold tracking-wide">
-          {creatingFileType === "PPTX" ? (
-            <span className="h-3 w-3 animate-spin rounded-full border border-sky-300 border-t-transparent" />
-          ) : (
-            "PPTX"
-          )}
-        </span>
-      </button>
-
-      <button
-        type="button"
-        title="Create image file"
-        disabled={!!creatingFileType}
-        onClick={async () => {
-          if (!beginFileCreation("IMAGE")) return;
-
-          try {
-            const documentTitle = getGeneratedDocumentTitle(item.text);
-
-            const userImageRequest = conversation[index - 1]?.role === "user"
-              ? conversation[index - 1]?.text || ""
-              : item.text || "";
-
-            await handleCreateImageFile({
-              title: documentTitle,
-              content: userImageRequest,
-              fileName: documentTitle,
-            });
-          } finally {
-            endFileCreation();
-          }
-        }}
-        className={iconClass}
-        aria-label="Create image from Virtus answer"
-      >
-        <span className="inline-flex min-w-[40px] items-center justify-center text-[10px] font-semibold tracking-wide">
-          {creatingFileType === "IMAGE" ? (
-            <span className="h-3 w-3 animate-spin rounded-full border border-sky-300 border-t-transparent" />
-          ) : (
-            "IMAGE"
-          )}
-        </span>
-      </button>
           </div>
         </>
       ) : (
@@ -5480,7 +5268,7 @@ const renderAssistantActions = (item, index) => {
           type="button"
           title="Upgrade to create files"
           onClick={() => {
-            setMessage("File creation is part of Plus and Premium. Upgrade to create Word, PDF, PowerPoint, and image files directly from Virtus answers. Free accounts can continue using chat normally.");
+            setMessage("An active Trainer or Mentor plan is required to create Word or PDF files.");
             textareaRef.current?.focus();
           }}
           className={iconClass}
@@ -5605,8 +5393,6 @@ const renderAssistantActions = (item, index) => {
               {[
                 ["DOCX", "Create Word document"],
                 ["PDF", "Create PDF"],
-                ["PPTX", "Create PowerPoint"],
-                ["IMAGE", "Create image"],
               ].map(([fileType, label]) => (
                 <button
                   key={fileType}
@@ -5635,33 +5421,13 @@ const renderAssistantActions = (item, index) => {
                         });
                       }
 
-                      if (fileType === "PPTX") {
-                        await handleCreatePptxFile({
-                          title: documentTitle,
-                          content: item.text || "",
-                          fileName: documentTitle,
-                        });
-                      }
-
-                      if (fileType === "IMAGE") {
-                        const userImageRequest =
-                          conversation[index - 1]?.role === "user"
-                            ? conversation[index - 1]?.text || ""
-                            : item.text || "";
-
-                        await handleCreateImageFile({
-                          title: documentTitle,
-                          content: userImageRequest,
-                          fileName: documentTitle,
-                        });
-                      }
                     } finally {
                       endFileCreation();
                     }
                   }}
                   className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-sky-950/35 disabled:opacity-60"
                 >
-                  <span className="text-sky-300">{fileType === "IMAGE" ? "IMG" : fileType}</span>
+                  <span className="text-sky-300">{fileType}</span>
                   <span>{label}</span>
                 </button>
               ))}
@@ -7356,27 +7122,6 @@ setRegenerating(true);
 >
   <div className="virtus-theme-card virtus-luxury-composer relative rounded-[26px] border border-sky-900/25 shadow-sm shadow-sky-950/10 backdrop-blur-sm transition hover:border-sky-800/40 hover:bg-sky-950/10">
 
-<div className="absolute left-3 top-1/2 -translate-y-1/2">
-  <button
-    type="button"
-    onClick={openLuxuryLibrary}
-    disabled={uploadingFile || loading}
-    className="virtus-file-action flex h-10 w-10 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50"
-  >
-    {uploadingFile ? "..." : "+"}
-  </button>
-
-  <input
-    id="virtus-file-upload"
-    type="file"
-    multiple
-    accept=".txt,.pdf,.docx,.pptx,.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
-    className="hidden"
-    onChange={handleFileUpload}
-    disabled={uploadingFile || loading}
-  />
-</div>
-
 {fileNotice && (
   <div className="virtus-file-menu ml-16 mt-3 max-w-[70%] rounded-2xl border border-sky-900/30 px-4 py-3 text-sm shadow-lg shadow-black/20">
     <div className="flex items-start justify-between gap-4">
@@ -7479,6 +7224,33 @@ setRegenerating(true);
     )}
   </div>
 )}
+<div className="relative min-h-[52px]">
+<div className="absolute left-2 top-1 z-10">
+  <button
+    type="button"
+    onClick={openLuxuryLibrary}
+    disabled={uploadingFile || loading}
+    aria-label={uploadingFile ? "Uploading files" : "Add attachments"}
+    title="Add attachments"
+    className="virtus-file-action flex h-11 min-h-11 w-11 min-w-11 items-center justify-center rounded-full border transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 disabled:cursor-not-allowed disabled:opacity-50"
+  >
+    {uploadingFile ? "..." : (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-5 w-5" aria-hidden="true">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    )}
+  </button>
+
+  <input
+    id="virtus-file-upload"
+    type="file"
+    multiple
+    accept=".txt,.pdf,.docx,.pptx,.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+    className="hidden"
+    onChange={handleFileUpload}
+    disabled={uploadingFile || loading}
+  />
+</div>
 <textarea
   ref={textareaRef}
   onFocus={() => setDismissedFloatingSuggestions(true)}
@@ -7506,6 +7278,7 @@ className="virtus-growing-composer-input block w-full min-h-[44px] max-h-[176px]
   }
 }}
 />
+</div>
 
 <div className="virtus-luxury-composer-actions absolute bottom-1 right-2 flex items-center gap-1">
 {(listening || voiceTranscribing || dictationNotice) && (
