@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { hasOrganizationMentorAccess } from "@/lib/virtus-org-entitlement.mjs";
+import { resolveConsumerAccess, consumerTrialProfileFields } from "@/lib/virtus-consumer-access.mjs";
 import { membershipCapabilities, canCreateGoal, canChooseProgram, canResumeGoal } from "@/lib/virtus-membership.mjs";
 import { validateDevelopmentGoal, validateDevelopmentCheckin, validateDevelopmentStatus } from "@/lib/virtus-development.mjs";
 
@@ -13,14 +14,14 @@ async function authorize() {
   if (error || !user?.id) return { db, user: null, plan: "free" };
   // Only the server-side profile determines entitlements, never request JSON.
   const { data: profile, error: profileError } = await db.from("profiles")
-    .select("plan").eq("id", user.id).maybeSingle();
+    .select(consumerTrialProfileFields("plan,plan_status,trial_started_at,trial_ends_at")).eq("id", user.id).maybeSingle();
   if (profileError) return { db, user, plan: "free", profileError: true };
   // Verify company-funded Mentor server-side without altering consumer billing.
   try {
     const organizationMentorActive = await hasOrganizationMentorAccess({
       userId: user.id, userClient: db, adminClient: createAdminClient(),
     });
-    return { db, user, plan: organizationMentorActive ? "premium" : (profile?.plan || "free") };
+    return { db, user, plan: resolveConsumerAccess(profile, organizationMentorActive).plan };
   } catch {
     return { db, user, plan: "free", profileError: true };
   }

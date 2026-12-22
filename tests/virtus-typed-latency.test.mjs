@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
+import { consumerTrialProfileFields, resolveConsumerAccess } from "../lib/virtus-consumer-access.mjs";
+import { accountUsageIds } from "../lib/virtus-registered-trial-server.mjs";
 
 for (const route of ["chat", "conversations"]) {
   const source = readFileSync(new URL(`../app/api/${route}/route.js`, import.meta.url), "utf8");
@@ -29,6 +31,9 @@ for (const route of ["chat", "conversations"]) {
     });
     const resolve = runInNewContext(resolver + "\nresolveVirtusUserId", {
       createAdminClient,
+      consumerTrialProfileFields,
+      resolveConsumerAccess,
+      accountUsageIds,
       createClient: async () => ({ auth: { getUser: async () => ({ data: { user: signedIn ? { id: "signed-in" } : null } }) } }),
       getTrialGuestCookieValue: () => "",
       buildTrialGuestCookie: (guestId) => guestId,

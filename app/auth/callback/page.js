@@ -1,5 +1,7 @@
 "use client";
 
+import { claimLocalGuestAfterAuth } from "@/lib/virtus-trial-activation-client.mjs";
+
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
@@ -94,6 +96,8 @@ export default function AuthCallback() {
         return;
       }
 
+      await claimLocalGuestAfterAuth();
+      if (cancelled) return;
       window.localStorage.removeItem("virtus_login_next");
       router.replace(safeNext);
     };

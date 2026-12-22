@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import {hasOrganizationMentorAccess} from "@/lib/virtus-org-entitlement.mjs";
 import { createClient } from "@/lib/supabase-server";
 import { getPlanPolicy } from "@/data/virtus-plan-policy";
+import { getGuestDeviceId, resolveConsumerAccess, consumerTrialProfileFields } from "@/lib/virtus-consumer-access.mjs";
 
 export async function POST(req) {
   try {
@@ -21,7 +22,9 @@ export async function POST(req) {
     }
 
     const body = await req.json();
-    const guestId = String(body?.guestId || "").trim();
+    const guestId = getGuestDeviceId(req.headers.get("cookie"));
+    // The source identity must be the requesting browser's issued guest cookie.
+    if (guestId && body?.guestId !== guestId) return Response.json({ error: "Guest session mismatch." }, { status: 403 });
 
     if (!guestId) {
       return Response.json(
@@ -30,6 +33,13 @@ export async function POST(req) {
       );
     }
 
+    if (process.env.VIRTUS_REGISTERED_TRIALS_ENABLED === "true") {
+      const { data: claim, error } = await supabase.from("virtus_registered_trial_guest_claims")
+        .select("account_id").eq("guest_id", guestId).maybeSingle();
+      if (error) return Response.json({ error: "Guest trial could not be verified." }, { status: 503 });
+      if (claim?.account_id && claim.account_id !== user.id)
+        return Response.json({ error: "Guest session is already attached to an account." }, { status: 403 });
+    }
     const guestUserId = `guest-${guestId}`;
 
     const { data: profile } = await supabase
@@ -106,21 +116,20 @@ export async function POST(req) {
     }
 
     if (guestAccess?.guest_id) {
-      await supabase
-        .from("guest_access")
-        .delete()
-        .eq("guest_id", guestId);
+      // Keep a consumed marker so registration cannot recreate a guest trial.
+      await supabase.from("guest_access").update({ plan_status: "expired" }).eq("guest_id", guestId);
     }
 
     const { data: finalProfile } = await supabase
       .from("profiles")
-      .select("plan, plan_status, trial_started_at, trial_ends_at")
+      .select(consumerTrialProfileFields("plan, plan_status, trial_started_at, trial_ends_at"))
       .eq("id", user.id)
       .maybeSingle();
 
     const organizationMentorActive = await hasOrganizationMentorAccess({userId:user.id,userClient:authSupabase,adminClient:supabase});
-    const currentPlan = organizationMentorActive ? "premium" : (finalProfile?.plan ?? "free");
-    const currentPlanStatus = organizationMentorActive ? "active" : (finalProfile?.plan_status ?? "active");
+    const effective = resolveConsumerAccess(finalProfile, organizationMentorActive);
+    const currentPlan = effective.plan;
+    const currentPlanStatus = effective.planStatus;
     const planPolicy = getPlanPolicy(currentPlan);
 
     return Response.json({
@@ -135,6 +144,8 @@ export async function POST(req) {
         ...planPolicy,
         plan: currentPlan,
         planStatus: currentPlanStatus,
+        accountTrialState: effective.accountTrialState,
+        planSource: effective.source,
         trialStartedAt: finalProfile?.trial_started_at ?? null,
         trialEndsAt: finalProfile?.trial_ends_at ?? null,
       },

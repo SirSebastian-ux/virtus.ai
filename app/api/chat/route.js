@@ -1,4 +1,6 @@
 import {hasOrganizationMentorAccess} from "@/lib/virtus-org-entitlement.mjs";
+import { resolveConsumerAccess, consumerTrialProfileFields } from "@/lib/virtus-consumer-access.mjs";
+import { accountUsageIds } from "@/lib/virtus-registered-trial-server.mjs";
 ﻿function sanitizeAssistantOutput(text) {
   if (!text) return '';
   const patterns = [
@@ -346,20 +348,23 @@ async function resolveVirtusUserId(guestId, cookieHeader = "") {
   if (!error && user?.id) {
   const { data: profile } = await adminSupabase
     .from("profiles")
-    .select("plan, plan_status, trial_started_at, trial_ends_at")
+    .select(consumerTrialProfileFields("plan, plan_status, trial_started_at, trial_ends_at"))
     .eq("id", user.id)
     .single();
 
     // Organizational Mentor access is an additional entitlement, never a change to billing.
     // Re-evaluate on each request so revoked seats and canceled subscriptions lose access.
     const organizationMentorActive = await hasOrganizationMentorAccess({userId:user.id,userClient:supabase,adminClient:adminSupabase});
-    const currentPlan = organizationMentorActive ? "premium" : (profile?.plan ?? "free");
-  const currentPlanStatus = organizationMentorActive ? "active" :
-    (profile?.plan_status ?? getDefaultPlanStatusForPlan("free"));
+    const effective = resolveConsumerAccess(profile, organizationMentorActive);
+    const currentPlan = effective.plan;
+    const currentPlanStatus = effective.planStatus;
+    const usageIds = await accountUsageIds(adminSupabase, user.id, effective);
 
   return {
     userId: user.id,
     isGuest: false,
+    usageIds,
+    accountTrialState: effective.accountTrialState,
     plan: currentPlan,
     planStatus: currentPlanStatus,
     trialStartedAt: profile?.trial_started_at ?? null,
@@ -496,6 +501,8 @@ export async function POST(req) {
       trialStartedAt,
       trialEndsAt,
       trialGuestCookie,
+      usageIds,
+      accountTrialState,
     } = await resolveVirtusUserId(guestId, req.headers.get("cookie") || "");
 
     const accessResolvedAt = performance.now();
@@ -519,6 +526,15 @@ export async function POST(req) {
       });
     }
 
+    if (!isGuest && plan === "free") {
+      return Response.json({
+        reply: accountTrialState === "expired"
+          ? "Your 3-day trial has ended. Choose Life Coach, Trainer, or Mentor to continue coaching."
+          : "Choose Life Coach, Trainer, or Mentor to use coaching. Your account and saved conversations are still available.",
+        access: { ...getPlanPolicy(plan), plan, planStatus, trialStartedAt, trialEndsAt, accountTrialState },
+        membershipRequired: true,
+      }, { status: 403 });
+    }
     const supabase = createAdminClient();
   // LOCATION AUTO-SAVE (schema-safe)
   if (message && typeof message === 'string' && userId) {
@@ -2169,13 +2185,16 @@ todayStart.setHours(0, 0, 0, 0);
 const tomorrowStart = new Date(todayStart);
 tomorrowStart.setDate(tomorrowStart.getDate() + 1);
 
-const { count: todayUserMessageCount } = await supabase
+const { count: todayUserMessageCount, error: dailyUsageError } = await supabase
   .from("conversations")
   .select("*", { count: "exact", head: true })
-  .eq("user_id", userId)
+  .in("user_id", usageIds || [userId])
   .eq("role", "user")
   .gte("created_at", todayStart.toISOString())
   .lt("created_at", tomorrowStart.toISOString());
+  if (dailyUsageError && !isGuest && plan === "trial_guest") {
+    return Response.json({ error: "Trial message usage could not be verified. Please try again." }, { status: 503 });
+  }
   const dailyMessagesUsed = todayUserMessageCount ?? 0;
   const planPolicy = getPlanPolicy(plan);
 // Legacy registered free accounts retain their data but no longer receive paid coaching.

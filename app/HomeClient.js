@@ -13,6 +13,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getPlanLabel, getPlanPolicy } from "@/data/virtus-plan-policy";
+import { coachingAccessPresentation } from "@/lib/virtus-consumer-access.mjs";
+import { activateRegisteredTrial } from "@/lib/virtus-trial-activation-client.mjs";
 import { canAccessPractice } from "@/lib/virtus-membership.mjs";
 import {createClient as createBrowserSupabase} from "@/lib/supabase-browser";
 import { combineRecognitionResults, mergeSpeechCycles, normalizeSpeechText } from "@/lib/virtus-voice-transcript.mjs";
@@ -2246,9 +2248,9 @@ const handleCaptureMicrophoneClick = async () => {
    const currentDailyMessageLimit = currentAccess?.dailyMessageLimit;
   const paymentSuccess = searchParams.get("success") === "true";
   const currentDailyMessagesUsed = currentAccess?.dailyMessagesUsed ?? 0;
-
-  const isMembershipRequired = isAuthenticated && currentAccess?.plan === "free";
-  const isDailyLimitReached = !["plus", "premium"].includes(currentAccess?.plan) &&
+  const accessPresentation = coachingAccessPresentation(currentAccess, isAuthenticated);
+  const isMembershipRequired = accessPresentation.membershipRequired;
+  const isDailyLimitReached = isAuthenticated ? accessPresentation.quotaReached :
     Number.isFinite(currentDailyMessageLimit) && currentDailyMessageLimit > 0 &&
     currentDailyMessagesUsed >= currentDailyMessageLimit;
   const isTrialGuestExpired =
@@ -2279,7 +2281,7 @@ const handleCaptureMicrophoneClick = async () => {
     }
 
     if (currentPlanKey === "free") {
-      return "Choose Life Coach ($9.99/month), Trainer, or Mentor to continue using coaching features.";
+      return "Choose Life Coach, Trainer, or Mentor to use coaching.";
     }
 
     if (currentPlanKey === "plus") {
@@ -3561,13 +3563,7 @@ const handleCaptureMicrophoneClick = async () => {
   }
    const fallbackPlanPolicy = getPlanPolicy(currentPlanKey);
   // Presentation names only: keep existing billing and authorization keys unchanged.
-  const displayPlanLabel =
-    !isAuthenticated ? "Trial Guest" :
-    !currentAccess ? "Checking access…" :
-    currentPlanKey === "premium" ? "Mentor" :
-    currentPlanKey === "plus" ? "Trainer" :
-    currentPlanKey === "free" ? "No active coaching membership" :
-    currentAccess?.label ?? fallbackPlanPolicy.label;
+  const displayPlanLabel = accessPresentation.label;
   const displayUpgradeLabel =
     currentAccess?.upgradeLabel ?? fallbackPlanPolicy.upgradeLabel;
   const shouldShowUpgradePrompt =
@@ -3771,7 +3767,11 @@ function getPlanCapabilityCard(plan) {
         async function loadAuthAndSidebar() {
       try {
         const authRes = await fetch("/api/auth/me", { cache: "no-store" });
-const authData = await authRes.json();
+        let authData = await authRes.json();
+        if (authData?.isAuthenticated && authData?.access?.registeredTrialEligible && await activateRegisteredTrial()) {
+          const refreshed = await fetch("/api/auth/me", { cache: "no-store" });
+          authData = await refreshed.json();
+        }
 
 if (!mounted) return;
 
@@ -3899,9 +3899,31 @@ setAccountAccess(authData.access || null);
       setIsAuthenticated(true);
     }).catch(()=>{});
     loadAuthAndSidebar();
-
+    let sessionRefresh = 0;
+    async function refreshAccess() {
+      const request = ++sessionRefresh;
+      setAccountAccess(null);
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
+        const next = await res.json();
+        if (!mounted || request !== sessionRefresh) return;
+        setIsAuthenticated(Boolean(next.isAuthenticated));
+        setCurrentUser(next.user || null);
+        setAccountAccess(next.access || null);
+      } catch {}
+    }
+    const subscription = createBrowserSupabase().auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        setTimeout(() => { if (mounted) void refreshAccess(); }, 0);
+      }
+    }).data.subscription;
+    window.addEventListener("pageshow", refreshAccess);
+    window.addEventListener("focus", refreshAccess);
     return () => {
       mounted = false;
+      subscription.unsubscribe();
+      window.removeEventListener("pageshow", refreshAccess);
+      window.removeEventListener("focus", refreshAccess);
     };
     }, [isAuthenticated]);
 

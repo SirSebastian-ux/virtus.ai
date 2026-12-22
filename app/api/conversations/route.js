@@ -1,5 +1,7 @@
 import { createAdminClient } from "@/lib/supabase-admin";
 import {hasOrganizationMentorAccess} from "@/lib/virtus-org-entitlement.mjs";
+import { resolveConsumerAccess, consumerTrialProfileFields } from "@/lib/virtus-consumer-access.mjs";
+import { accountUsageIds } from "@/lib/virtus-registered-trial-server.mjs";
 import { createClient } from "@/lib/supabase-server";
 import crypto from "crypto";
 import {
@@ -44,19 +46,21 @@ async function resolveVirtusUserId(guestId, cookieHeader = "") {
   if (!error && user?.id) {
   const { data: profile } = await adminSupabase
     .from("profiles")
-    .select("plan, plan_status, trial_started_at, trial_ends_at")
+    .select(consumerTrialProfileFields("plan, plan_status, trial_started_at, trial_ends_at"))
     .eq("id", user.id)
     .single();
 
   const organizationMentorActive = await hasOrganizationMentorAccess({userId:user.id,userClient:supabase,adminClient:adminSupabase});
-  const currentPlan = organizationMentorActive ? "premium" : (profile?.plan ?? DEFAULT_VIRTUS_PLAN);
-  const currentPlanStatus = organizationMentorActive ? "active" : (profile?.plan_status ?? DEFAULT_VIRTUS_PLAN_STATUS);
+  const effective = resolveConsumerAccess(profile, organizationMentorActive);
+  const usageIds = await accountUsageIds(adminSupabase, user.id, effective);
 
   return {
     userId: user.id,
     isGuest: false,
-    plan: currentPlan,
-    planStatus: currentPlanStatus,
+    usageIds,
+    accountTrialState: effective.accountTrialState,
+    plan: effective.plan,
+    planStatus: effective.planStatus,
     trialStartedAt: profile?.trial_started_at ?? null,
     trialEndsAt: profile?.trial_ends_at ?? null,
     trialGuestCookie: null,
@@ -165,6 +169,8 @@ export async function POST(req) {
       trialStartedAt,
       trialEndsAt,
       trialGuestCookie,
+      usageIds,
+      accountTrialState,
     } = await resolveVirtusUserId(guestId, req.headers.get("cookie") || "");
 
     if (!userId) {
@@ -207,7 +213,7 @@ tomorrowStart.setDate(tomorrowStart.getDate() + 1);
 const { count: todayUserMessageCount } = await supabase
   .from("conversations")
   .select("*", { count: "exact", head: true })
-  .eq("user_id", userId)
+  .in("user_id", usageIds || [userId])
   .eq("role", "user")
   .gte("created_at", todayStart.toISOString())
   .lt("created_at", tomorrowStart.toISOString());
@@ -230,6 +236,7 @@ const conversation = conversationRows.map((item) => ({
     access: {
       plan,
       planStatus,
+      accountTrialState,
       trialStartedAt,
       trialEndsAt,
       dailyMessageLimit,

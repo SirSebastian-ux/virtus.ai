@@ -1,3 +1,4 @@
+import { consumerTrialProfileFields } from "@/lib/virtus-consumer-access.mjs";
 import VirtusInteriorHeader from "../components/VirtusInteriorHeader";
 import Link from "next/link";
 import { isAdminUser } from "@/lib/admin-auth";
@@ -61,7 +62,7 @@ export default async function AccountPage() {
   if (user) {
     const { data } = await supabase
       .from("profiles")
-      .select("plan, plan_status, trial_started_at, trial_ends_at, nickname, stripe_customer_id")
+      .select(consumerTrialProfileFields("plan, plan_status, trial_started_at, trial_ends_at, nickname, stripe_customer_id"))
       .eq("id", user.id)
       .maybeSingle();
 
@@ -70,11 +71,11 @@ export default async function AccountPage() {
 
   const entitlement = await resolveEffectivePlan({
     userId: user.id, userClient: supabase, adminClient: createAdminClient(),
-    personalPlan: profile?.plan || "free",
+    personalProfile: profile,
   });
   const currentPlan = entitlement.plan;
-  const currentPlanStatus = entitlement.organizationMentorActive ? "active" : (profile?.plan_status || (currentPlan === "free" ? "inactive" : "active"));
-  const displayPlan = entitlement.organizationMentorActive ? "Mentor — Provided by your organization" : currentPlan === "premium" ? "Mentor" : currentPlan === "plus" ? "Trainer" : currentPlan === "life_coach" ? "Life Coach" : "No active coaching membership";
+  const currentPlanStatus = entitlement.planStatus;
+  const displayPlan = entitlement.organizationMentorActive ? "Mentor — Provided by your organization" : currentPlan === "premium" ? "Mentor" : currentPlan === "plus" ? "Trainer" : currentPlan === "life_coach" ? "Life Coach" : currentPlan === "trial_guest" ? "3-day trial" : entitlement.accountTrialState === "expired" ? "3-day trial ended" : "No active coaching membership";
   const dailyMessageLimit = currentPlan === "free" ? 0 : getDailyMessageLimit(currentPlan);
 
   return (
@@ -179,7 +180,7 @@ export default async function AccountPage() {
 
               <SettingsRow
                 label="Plan status"
-                value={currentPlan === "free" ? "No paid membership" : currentPlanStatus}
+                value={currentPlan === "trial_guest" ? "Trial active • Ends " + new Date(profile.trial_ends_at).toLocaleString("en", {timeZone:"UTC", dateStyle:"medium", timeStyle:"short"}) + " UTC" : currentPlan === "free" ? "No paid membership" : currentPlanStatus}
               />
 
               <SettingsRow

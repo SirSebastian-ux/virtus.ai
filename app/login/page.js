@@ -1,5 +1,7 @@
 "use client";
 
+import { claimLocalGuestAfterAuth } from "@/lib/virtus-trial-activation-client.mjs";
+
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase-browser";
 
@@ -64,7 +66,7 @@ export default function LoginPage() {
     let active = true;
     supabase.auth.getUser().then(({ data, error }) => {
       if (!active || error || !data?.user) return;
-      window.location.replace(getSafeNextPath());
+      void claimLocalGuestAfterAuth().finally(() => { if (active) window.location.replace(getSafeNextPath()); });
     }).catch(() => {});
     return () => { active = false; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -136,29 +138,7 @@ export default function LoginPage() {
             setMessage(error.message);
           }
         } else {
-          const guestId =
-            typeof window !== "undefined"
-              ? localStorage.getItem("virtus_guest_id")
-              : null;
-
-          if (guestId) {
-            try {
-              await fetch("/api/auth/claim-guest", {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ guestId }),
-              });
-
-              localStorage.removeItem("virtus_guest_access");
-              localStorage.removeItem("virtus_guest_recent_chats");
-              localStorage.removeItem("virtus_guest_id");
-              localStorage.removeItem("virtus_chat_id");
-            } catch (claimError) {
-              console.error("CLAIM GUEST ERROR:", claimError);
-            }
-          }
+          await claimLocalGuestAfterAuth();
 
           const nextPath = rememberNextPath();
 
