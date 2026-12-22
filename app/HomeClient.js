@@ -7225,20 +7225,22 @@ setRegenerating(true);
   </div>
 )}
 <div className="relative min-h-[52px]">
-<div className="absolute left-2 top-1 z-10">
+<div className="absolute left-1 top-1 z-10">
   <button
     type="button"
     onClick={openLuxuryLibrary}
     disabled={uploadingFile || loading}
     aria-label={uploadingFile ? "Uploading files" : "Add attachments"}
     title="Add attachments"
-    className="virtus-file-action flex h-11 min-h-11 w-11 min-w-11 items-center justify-center rounded-full border transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 disabled:cursor-not-allowed disabled:opacity-50"
+    className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 disabled:cursor-not-allowed disabled:opacity-50 md:h-12 md:w-12"
   >
-    {uploadingFile ? "..." : (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-5 w-5" aria-hidden="true">
-        <path d="M12 5v14M5 12h14" />
-      </svg>
-    )}
+    <span className="virtus-file-action flex items-center justify-center rounded-full border transition" style={{ width: "calc(100% - 4px)", height: "calc(100% - 4px)" }} aria-hidden="true">
+      {uploadingFile ? "..." : (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-5 w-5" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      )}
+    </span>
   </button>
 
   <input
