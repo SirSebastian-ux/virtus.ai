@@ -15,6 +15,7 @@ export default function sitemap() {
     "/resources/how-to-follow-up-when-a-coworker-doesnt-reply",
     "/resources/what-to-say-when-instructions-at-work-are-unclear",
     "/resources/what-to-say-when-you-change-your-mind-at-work",
+    "/resources/what-to-say-when-a-coworker-makes-a-joke-at-your-expense",
     "/pricing",
     "/privacy",
     "/terms",

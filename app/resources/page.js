@@ -12,6 +12,11 @@ export default function ResourcesPage() {
     <nav className={styles.nav} aria-label="Resources navigation"><Link href="/">Virtus AI</Link></nav>
     <p className={styles.kicker}>Virtus AI</p>
     <h1 className={styles.title}>Resources</h1>
+    <a className={styles.card} href="/resources/what-to-say-when-a-coworker-makes-a-joke-at-your-expense" style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>{"What to Say When a Coworker Makes a Joke at Your Expense"}</strong>
+      Try practical responses for a joke at your expense at work, including what to say in a meeting, privately, or when someone says they were only joking.
+    </a>
     <a className={styles.card} href="/resources/what-to-say-when-you-change-your-mind-at-work" style={{marginBottom:16}}>
       <span>Workplace conversations</span>
       <strong>{"What to Say at Work When You Change Your Mind"}</strong>
