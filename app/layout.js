@@ -1,4 +1,5 @@
-﻿import PwaBootstrap from "./components/PwaBootstrap";
+﻿import GoogleTags from "./components/GoogleTags";
+import PwaBootstrap from "./components/PwaBootstrap";
 import VirtusDevelopmentBar from "./components/VirtusDevelopmentBar";
 import "./globals.css";
 import "./virtus-luxury.css";
@@ -51,7 +52,7 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col font-sans"><PwaBootstrap /><VirtusDevelopmentBar />{children}</body>
+      <body className="min-h-full flex flex-col font-sans"><PwaBootstrap /><VirtusDevelopmentBar />{children}<GoogleTags /></body>
     </html>
   );
 }
