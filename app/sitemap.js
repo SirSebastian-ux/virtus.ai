@@ -16,6 +16,7 @@ export default function sitemap() {
     "/resources/what-to-say-when-instructions-at-work-are-unclear",
     "/resources/what-to-say-when-you-change-your-mind-at-work",
     "/resources/what-to-say-when-a-coworker-makes-a-joke-at-your-expense",
+    "/resources/what-to-say-when-you-receive-a-frustrating-work-email",
     "/pricing",
     "/privacy",
     "/terms",

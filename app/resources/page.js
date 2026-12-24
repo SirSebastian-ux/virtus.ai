@@ -12,6 +12,11 @@ export default function ResourcesPage() {
     <nav className={styles.nav} aria-label="Resources navigation"><Link href="/">Virtus AI</Link></nav>
     <p className={styles.kicker}>Virtus AI</p>
     <h1 className={styles.title}>Resources</h1>
+    <a className={styles.card} href="/resources/what-to-say-when-you-receive-a-frustrating-work-email" style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>{"What to Say When You Receive a Frustrating Work Email"}</strong>
+      Pause before replying to a frustrating work email. Try practical scripts and a three-step exercise to separate facts from assumptions and respond professionally.
+    </a>
     <a className={styles.card} href="/resources/what-to-say-when-a-coworker-makes-a-joke-at-your-expense" style={{marginBottom:16}}>
       <span>Workplace conversations</span>
       <strong>{"What to Say When a Coworker Makes a Joke at Your Expense"}</strong>
