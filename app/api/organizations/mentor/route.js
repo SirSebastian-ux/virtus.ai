@@ -35,7 +35,8 @@ export async function POST(request){
   const ai=new OpenAI({apiKey:process.env.OPENAI_API_KEY});
   let answer;
   try{
-    const response=await ai.responses.create({model:process.env.VIRTUS_ORG_MODEL||"gpt-4.1-mini",input:[
+    const model=process.env.VIRTUS_ORG_MODEL||"gpt-6-luna";
+    const response=await ai.responses.create({model,...(model==="gpt-6-luna"?{reasoning:{effort:"none"}}:{}),input:[
       {role:"system",content:"You are Virtus AI, a confidential workplace leadership mentor. Help the employee reflect critically on thought, awareness, emotion, behavior and communication. Be thoughtful, practical, respectful and psychologically responsible. Do not claim clinical diagnosis or share private disclosures with the employer. Employer access is limited to aggregate program metrics. Never invent database records or claim completion is proof of behavior."},
       ...(practiceMemory ? [{role:"system",content:practiceMemory}] : []),
       ...[...(history||[])].reverse().map(x=>({role:x.role,content:x.content})),

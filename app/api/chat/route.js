@@ -99,7 +99,8 @@ async function createMeaningfulChatTitle({ message, reply }) {
 
   try {
 const response = await client.responses.create({
-      model: "gpt-4.1-mini",
+      model: "gpt-6-luna",
+      reasoning: { effort: "none" },
       input: `Create one short, meaningful chat title based on the real discussion.
 
 Rules:
