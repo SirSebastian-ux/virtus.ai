@@ -1,6 +1,7 @@
 ﻿import GoogleTags from "./components/GoogleTags";
 import PwaBootstrap from "./components/PwaBootstrap";
 import VirtusDevelopmentBar from "./components/VirtusDevelopmentBar";
+import { SITE_OPEN_GRAPH } from "@/lib/site-metadata.mjs";
 import "./globals.css";
 import "./virtus-luxury.css";
 import "./virtus-interior.css";
@@ -20,14 +21,7 @@ export const metadata = {
     apple: "/apple-touch-icon.png",
     shortcut: "/favicon.ico",
   },
-  openGraph: {
-    type: "website",
-    url: "https://virtusaiworld.com",
-    siteName: "Virtus AI",
-    title: "Virtus AI | Life Coach | Trainer | Mentor",
-    description: "Your AI life coach, trainer and mentor. Personal growth begins with awareness.",
-    images: [{ url: "/og/virtus-ai-official-20261105.png", width: 1200, height: 630, alt: "Virtus AI - Life Coach, Trainer, Mentor" }],
-  },
+  openGraph: { ...SITE_OPEN_GRAPH, url: "https://virtusaiworld.com" },
   twitter: {
     card: "summary_large_image",
     title: "Virtus AI | Life Coach | Trainer | Mentor",

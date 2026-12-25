@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { INDEXABLE_ROBOTS, ownUrlMetadata } from "@/lib/site-metadata.mjs";
 
 export const metadata = {
+  ...ownUrlMetadata("/terms"),
+  robots: INDEXABLE_ROBOTS,
   title: "Terms of Use | Virtus AI",
   description: "The basic terms for using Virtus AI as an AI coaching and self-mastery platform.",
 };

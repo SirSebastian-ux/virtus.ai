@@ -1,7 +1,10 @@
 import VirtusInteriorHeader from "../components/VirtusInteriorHeader";
 import Link from "next/link";
+import { INDEXABLE_ROBOTS, ownUrlMetadata } from "@/lib/site-metadata.mjs";
 
 export const metadata = {
+  ...ownUrlMetadata("/support"),
+  robots: INDEXABLE_ROBOTS,
   title: "Support | Virtus AI",
   description: "Contact and help information for Virtus AI users.",
 };

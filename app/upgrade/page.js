@@ -5,6 +5,9 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { resolveEffectivePlan } from "@/lib/virtus-effective-plan.mjs";
 import { getPlanKey, getPlanLabel } from "@/data/virtus-plan-policy";
 import UpgradeCardsClient from "./UpgradeCardsClient";
+import { NOINDEX_ROBOTS, ownUrlMetadata } from "@/lib/site-metadata.mjs";
+
+export const metadata = { ...ownUrlMetadata("/upgrade"), robots: NOINDEX_ROBOTS };
 
 export default async function UpgradePage() {
   const supabase = await createClient();

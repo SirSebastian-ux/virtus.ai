@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { INDEXABLE_ROBOTS } from "@/lib/site-metadata.mjs";
 import InstallClient from "./InstallClient";
 
 export const metadata = {
   title: "Install Virtus AI on Android or iPhone | Life Coach, Trainer & Mentor",
   description: "Install Virtus AI directly from the official website on Android or iPhone. No Google Play download needed. Step-by-step instructions for your home screen.",
   alternates: { canonical: "https://virtusaiworld.com/install" },
-  robots: { index: true, follow: true },
+  robots: INDEXABLE_ROBOTS,
   openGraph: {
     title: "Install Virtus AI directly",
     description: "Your AI life coach, trainer and mentor. Add Virtus AI to your phone from the official website.",

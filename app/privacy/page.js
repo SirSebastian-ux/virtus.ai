@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { INDEXABLE_ROBOTS, ownUrlMetadata } from "@/lib/site-metadata.mjs";
 
 export const metadata = {
+  ...ownUrlMetadata("/privacy"),
+  robots: INDEXABLE_ROBOTS,
   title: "Privacy Policy | Virtus AI",
   description: "Privacy information for Virtus AI coaching services, accounts, conversations, files and the Android application.",
 };

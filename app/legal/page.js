@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { INDEXABLE_ROBOTS, ownUrlMetadata } from "@/lib/site-metadata.mjs";
 
 export const metadata = {
+  ...ownUrlMetadata("/legal"),
+  robots: INDEXABLE_ROBOTS,
   title: "Legal Notice | Virtus AI",
   description: "Important legal, AI, billing, and service limitations for Virtus AI.",
 };

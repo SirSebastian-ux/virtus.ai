@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { INDEXABLE_ROBOTS, ownUrlMetadata } from "@/lib/site-metadata.mjs";
 import { membershipCapabilities } from "@/lib/virtus-membership.mjs";
 
 export const metadata = {
+  ...ownUrlMetadata("/pricing"),
+  robots: INDEXABLE_ROBOTS,
   title: "Life Coach, Trainer and Mentor | Virtus AI",
   description: "Compare Virtus AI coaching memberships, personal development pathways and practice levels.",
 };
