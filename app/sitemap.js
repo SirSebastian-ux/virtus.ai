@@ -19,6 +19,7 @@ export default function sitemap() {
     ["/resources/what-to-say-when-you-change-your-mind-at-work", "2026-12-22"],
     ["/resources/what-to-say-when-a-coworker-makes-a-joke-at-your-expense", "2026-12-23"],
     ["/resources/what-to-say-when-you-receive-a-frustrating-work-email", "2026-12-24"],
+    ["/organizations", "2026-11-08"],
     ["/pricing", "2026-11-05"],
     ["/privacy", "2026-11-01"],
     ["/terms", "2026-10-28"],

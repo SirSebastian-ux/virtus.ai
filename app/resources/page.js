@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { ownUrlMetadata } from "@/lib/site-metadata.mjs";
 import styles from "./resource.module.css";
 
 export const metadata = {
   title: "Resources | Virtus AI",
   description: "Practical guides and exercises from Virtus AI for difficult conversations and everyday decisions.",
-  alternates: { canonical: "/resources" },
+  ...ownUrlMetadata("/resources"),
 };
 
 export default function ResourcesPage() {

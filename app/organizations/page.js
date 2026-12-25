@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { ORGANIZATION_PLAN } from "@/lib/organizational-mentorship";
+import { INDEXABLE_ROBOTS, ownUrlMetadata } from "@/lib/site-metadata.mjs";
 
 export const metadata = {
+ ...ownUrlMetadata("/organizations"),
+ robots:INDEXABLE_ROBOTS,
  title:"Virtus AI Organizations | Leadership Development & Private Mentorship",
  description:"Confidential employee mentorship and leadership development, with organizational administration and privacy-safe reporting."
 };
