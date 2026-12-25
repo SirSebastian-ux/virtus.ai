@@ -2,7 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "review/gpt41-mini-migration": false
+      "review/gpt41-mini-migration": false,
+      "validation/virtus-luna-dec25": false
     }
-  }
+  },
+  "buildCommand": "npm run build && node --test tests/virtus-model-migration.test.mjs && node scripts/virtus-luna-benchmark.mjs"
 }
