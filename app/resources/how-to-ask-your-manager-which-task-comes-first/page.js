@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import styles from "../resource.module.css";
 
@@ -16,7 +17,7 @@ export const metadata = {
 
 export default function ManagerPriorityArticle() {
   return <main className={styles.shell}><div className={styles.wrap}>
-    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a><a href="/resources">Resources</a></nav>
+    <nav className={styles.nav} aria-label="Resources navigation"><Link href="/" prefetch={false}>Virtus AI</Link><Link href="/resources" prefetch={false}>Resources</Link></nav>
     <article>
       <header>
         <p className={styles.kicker}>Conversation practice</p>
@@ -39,7 +40,7 @@ export default function ManagerPriorityArticle() {
         <p>{"Use two real tasks, or rehearse with the fictional example above. Write three lines:"}</p>
         <ul><li><strong>{"What’s already due?"}</strong></li><li><strong>{"What changes if the new task comes first?"}</strong></li><li><strong>{"What order do I recommend, and why?"}</strong></li></ul>
         <p>{"Then say your reply out loud. If it sounds like an apology, lead with the decision instead: “I can do the update first. Here’s what that changes.”"}</p>
-        <p>{"To rehearse, paste this into "}<a href="/">Virtus AI</a>{":"}</p>
+        <p>{"To rehearse, paste this into "}<Link href="/" prefetch={false}>Virtus AI</Link>{":"}</p>
         <blockquote style={{borderLeft:"2px solid #f3cd87",paddingLeft:16,margin:"0 0 1em"}}><p>{"Play my manager. I have two deadlines that overlap. Ask me what’s due, who is waiting, and what I recommend. Then help me practice a short reply that explains the trade-off and asks for a decision."}</p></blockquote>
         <p>{"Use fictional names or leave out confidential project details. The goal is a sentence you’d actually say, not a perfect script."}</p>
       </div>

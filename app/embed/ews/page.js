@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 const MAX_WIDGET_MESSAGES = 7;
@@ -95,7 +96,7 @@ export default function EwsEmbedPage() {
   return (
     <main className="shell">
       <header className="head">
-        <img src="/virtus-aurum-emblem.svg" alt="" className="logo" />
+        <Image unoptimized width={48} height={48} loading="eager" src="/virtus-aurum-emblem.svg" alt="" className="logo" />
         <div><strong>Virtus <span>AI</span></strong><small>Life Coach · Trainer · Mentor</small></div>
         <span className="status" title="Embedded trial">Trial Guest</span>
       </header>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import styles from "../resource.module.css";
 
@@ -16,7 +17,7 @@ export const metadata = {
 
 export default function WorkContributionArticle() {
   return <main className={styles.shell}><div className={styles.wrap}>
-    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a><a href="/resources">Resources</a></nav>
+    <nav className={styles.nav} aria-label="Resources navigation"><Link href="/" prefetch={false}>Virtus AI</Link><Link href="/resources" prefetch={false}>Resources</Link></nav>
     <article>
       <header>
         <p className={styles.kicker}>Workplace conversations</p>
@@ -39,7 +40,7 @@ export default function WorkContributionArticle() {
 <blockquote><p>{"“My role was missing from the last two project updates. Could we list who led each part in the next recap and include my work on the tracker in my review?”"}</p></blockquote>
 <p>{"If the person involved is your manager and you aren’t comfortable raising it directly, you can ask a trusted manager or HR contact how contributions are recorded before deciding what to do next."}</p>
 <h2>{"Try it in two minutes"}</h2>
-<p>{"Write three lines: "}<strong>{"What did I do? What did they do? Where does the correction need to appear?"}</strong>{" Turn the first two into one sentence and the third into one request. If you need to get a word in first, practice "}<a href="/resources/what-to-say-when-youre-interrupted-in-a-meeting">{"how to respond when you’re interrupted in a meeting"}</a>{"."}</p>
+<p>{"Write three lines: "}<strong>{"What did I do? What did they do? Where does the correction need to appear?"}</strong>{" Turn the first two into one sentence and the third into one request. If you need to get a word in first, practice "}<Link href="/resources/what-to-say-when-youre-interrupted-in-a-meeting" prefetch={false}>{"how to respond when you’re interrupted in a meeting"}</Link>{"."}</p>
 </div>
     </article>
   </div></main>;

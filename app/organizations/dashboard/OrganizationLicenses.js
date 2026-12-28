@@ -1,20 +1,20 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useState,useCallback} from "react";
 import LicenseQuantity from "../LicenseQuantity";
 const base={border:"1px solid #c7a35e",borderRadius:10,padding:12,background:"#092e26",color:"#f9e9be",maxWidth:540};
 const field={padding:10,borderRadius:7,border:"1px solid #bf9e5b",background:"#06251f",color:"#fff0cc",width:110};
 const action={padding:"12px 18px",border:"1px solid #ffe0a0",borderRadius:9,background:"linear-gradient(120deg,#fbe7af,#c89b50,#f8e2a0)",color:"#201609",fontWeight:800,cursor:"pointer"};
 export default function OrganizationLicenses({organizationId}){
  const [info,setInfo]=useState(null),[number,setNumber]=useState(1),[quote,setQuote]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[result,setResult]=useState(""),[requestId,setRequestId]=useState(""),[paymentUrl,setPaymentUrl]=useState("");
- async function api(method="GET",data){
+ const api=useCallback(async function(method="GET",data){
   const url="/api/organizations/billing/seats"+(method==="GET"?"?organizationId="+encodeURIComponent(organizationId):"");
   const response=await fetch(url,{method,headers:{"Content-Type":"application/json"},cache:"no-store",body:data?JSON.stringify(data):undefined});
   const body=await response.json().catch(()=>({}));
   if(!response.ok)throw Error(body.error||"Request failed");
   return body;
- }
+ },[organizationId]);
  async function reload(){const d=await api();setInfo(d);setNumber(d.seats);setQuote(null);}
- useEffect(()=>{let alive=true;api().then(d=>{if(alive){setInfo(d);setNumber(d.seats);}}).catch(e=>{if(alive)setError(e.message)});return()=>{alive=false};},[organizationId]);
+ useEffect(()=>{let alive=true;api().then(d=>{if(alive){setInfo(d);setNumber(d.seats);}}).catch(e=>{if(alive)setError(e.message)});return()=>{alive=false};},[api]);
  async function run(fn){setBusy(true);setError("");setResult("");try{await fn();}catch(e){setError(e.message)}finally{setBusy(false);}}
  if(!info)return <div style={base}><h2>Employee licenses</h2><p>{error||"Loading subscription status..."}</p></div>;
  return <div style={{...base,maxWidth:"100%"}}>

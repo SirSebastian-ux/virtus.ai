@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import styles from "../resource.module.css";
 
@@ -16,7 +17,7 @@ export const metadata = {
 
 export default function MeetingFollowUpArticle() {
   return <main className={styles.shell}><div className={styles.wrap}>
-    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a><a href="/resources">Resources</a></nav>
+    <nav className={styles.nav} aria-label="Resources navigation"><Link href="/" prefetch={false}>Virtus AI</Link><Link href="/resources" prefetch={false}>Resources</Link></nav>
     <article>
       <header>
         <p className={styles.kicker}>Workplace conversations</p>
@@ -41,7 +42,7 @@ export default function MeetingFollowUpArticle() {
 <blockquote><p>{"“The last test is still running, so Monday isn’t confirmed. I’ll check again at 4 p.m. For now, let’s keep the client message in draft.”"}</p></blockquote>
 <p>{"That way nobody has to guess whether the decision changed or the question was forgotten."}</p>
 <h2>{"Try it in two minutes"}</h2>
-<p>{"Think of a question you might be asked in your next meeting. Write three lines: "}<strong>{"What can I confirm? What needs checking? When can I update everyone?"}</strong>{" Then say them aloud as you would in the room. If the missing answer depends on someone else, practice "}<a href="/resources/how-to-ask-for-help-at-work-before-a-deadline-slips">{"how to ask for help before a deadline slips"}</a>{"."}</p>
+<p>{"Think of a question you might be asked in your next meeting. Write three lines: "}<strong>{"What can I confirm? What needs checking? When can I update everyone?"}</strong>{" Then say them aloud as you would in the room. If the missing answer depends on someone else, practice "}<Link href="/resources/how-to-ask-for-help-at-work-before-a-deadline-slips" prefetch={false}>{"how to ask for help before a deadline slips"}</Link>{"."}</p>
 </div>
     </article>
   </div></main>;

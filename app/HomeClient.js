@@ -5497,7 +5497,7 @@ const renderAssistantActions = (item, index) => {
     setLuxuryLibraryOpen(true);
     loadUploadedFiles();
   }
-  function useLuxuryPrompt(prompt) {
+  function selectLuxuryPrompt(prompt) {
     if (loading || isMembershipRequired || isDailyLimitReached || isTrialGuestExpired) return;
     setMessage(prompt);
     setLuxuryActiveNav("chat");
@@ -7102,7 +7102,7 @@ setRegenerating(true);
       <LuxuryWelcome
         onSelectPrompt={(prompt) => {
           setDismissedFloatingSuggestions(true);
-          useLuxuryPrompt(prompt);
+          selectLuxuryPrompt(prompt);
         }}
         disabled={loading || isMembershipRequired || isDailyLimitReached || isTrialGuestExpired}
         composing={dismissedFloatingSuggestions || Boolean(message) || listening || voiceTranscribing}

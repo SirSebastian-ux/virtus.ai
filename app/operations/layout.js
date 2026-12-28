@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -606,7 +607,7 @@ export default function OperationsLayout({ children }) {
       <header className="border-b border-zinc-800 bg-zinc-900/80">
         <div className="mx-auto max-w-7xl px-6 py-5">
           <Link href="/" className="virtus-ops-brand" aria-label="Virtus AI Home">
-            <img src="/virtus-aurum-emblem.svg" alt="" width="44" height="50" />
+            <Image unoptimized loading="eager" src="/virtus-aurum-emblem.svg" alt="" width="44" height="50" />
             <span><strong>Virtus AI</strong><small>By Enhanced Wellness Solutions</small></span>
           </Link>
 

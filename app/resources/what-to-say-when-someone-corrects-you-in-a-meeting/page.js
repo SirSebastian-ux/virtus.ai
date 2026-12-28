@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import styles from "../resource.module.css";
 
@@ -16,7 +17,7 @@ export const metadata = {
 
 export default function CorrectedInMeetingArticle() {
   return <main className={styles.shell}><div className={styles.wrap}>
-    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a><a href="/resources">Resources</a></nav>
+    <nav className={styles.nav} aria-label="Resources navigation"><Link href="/" prefetch={false}>Virtus AI</Link><Link href="/resources" prefetch={false}>Resources</Link></nav>
     <article>
       <header>
         <p className={styles.kicker}>Workplace conversations</p>
@@ -35,7 +36,7 @@ export default function CorrectedInMeetingArticle() {
 <p>{"You can acknowledge the correction without accepting a fact you have not verified."}</p>
 <blockquote><p>{"“I was working from the earlier schedule. Let's check the latest version before anyone changes their plans.”"}</p></blockquote>
 <p>{"If you cannot check immediately, give a realistic time for a follow-up. This is particularly important when others will act on the information you provide."}</p>
-<p>{"For more practical wording, read "}<a href="/resources/what-to-say-when-you-dont-know-the-answer-in-a-meeting">{"what to say when you don't know the answer in a meeting"}</a>{"."}</p>
+<p>{"For more practical wording, read "}<Link href="/resources/what-to-say-when-you-dont-know-the-answer-in-a-meeting" prefetch={false}>{"what to say when you don't know the answer in a meeting"}</Link>{"."}</p>
 <h2>{"If the correction becomes personal"}</h2>
 <p>{"A fact can be corrected respectfully. You can accept accurate information without accepting an insult."}</p>
 <blockquote><p>{"“I appreciate the correction. Let's keep the discussion focused on the schedule.”"}</p></blockquote>

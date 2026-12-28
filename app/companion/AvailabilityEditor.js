@@ -1,6 +1,9 @@
 "use client";
-import {useState,useEffect,useImperativeHandle} from "react";
+import {useState,useSyncExternalStore,useImperativeHandle} from "react";
 
+const subscribeToBrowserZone=()=>()=>{};
+const getBrowserZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||"Local time";
+const getServerZone=()=>"";
 const WEEK=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const pad=n=>String(n).padStart(2,"0");
 const dateKey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -21,8 +24,8 @@ export function AvailabilitySummary({slots=[]}){
  return <div className="cm-schedule-list">{slots.length?slots.map(s=><div className="cm-schedule-summary" key={s.id}><strong>{labelFor(s)}</strong><span>{s.start}–{s.end} · {s.zone}</span></div>):<p className="cm-muted">No availability selected.</p>}</div>;
 }
 export default function AvailabilityEditor({slots=[],onChange,editorRef}){
- const [mode,M]=useState("weekly"),[days,D]=useState([]),[dates,DS]=useState([]),[start,S]=useState("08:00"),[end,E]=useState("18:00"),[edit,EDIT]=useState(null),[error,ER]=useState(""),[month,MO]=useState(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1)),[browserZone,Z]=useState("");
- useEffect(()=>Z(Intl.DateTimeFormat().resolvedOptions().timeZone||"Local time"),[]);
+ const [mode,M]=useState("weekly"),[days,D]=useState([]),[dates,DS]=useState([]),[start,S]=useState("08:00"),[end,E]=useState("18:00"),[edit,EDIT]=useState(null),[error,ER]=useState(""),[month,MO]=useState(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1));
+ const browserZone=useSyncExternalStore(subscribeToBrowserZone,getBrowserZone,getServerZone);
  const zone=slots[0]?.zone||browserZone||"Local time";
  const today=dateKey(new Date());
  const first=new Date(month.getFullYear(),month.getMonth(),1);

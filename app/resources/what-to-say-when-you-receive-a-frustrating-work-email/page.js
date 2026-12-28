@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import styles from "../resource.module.css";
 
@@ -16,7 +17,7 @@ export const metadata = {
 
 export default function FrustratingWorkEmailArticle() {
   return <main className={styles.shell}><div className={styles.wrap}>
-    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a><a href="/resources">Resources</a></nav>
+    <nav className={styles.nav} aria-label="Resources navigation"><Link href="/" prefetch={false}>Virtus AI</Link><Link href="/resources" prefetch={false}>Resources</Link></nav>
     <article>
       <header>
         <p className={styles.kicker}>Workplace conversations</p>
@@ -43,7 +44,7 @@ export default function FrustratingWorkEmailArticle() {
 <p>{"Write three short lines on a piece of paper:"}</p>
 <ol><li><strong>{"Fact:"}</strong>{" What does the email explicitly say?"}</li><li><strong>{"Interpretation:"}</strong>{" What am I assuming the sender means?"}</li><li><strong>{"Next action:"}</strong>{" What information, decision, or boundary would help move things forward?"}</li></ol>
 <p>{"Then read your draft again. Does it answer the issue? Does it contain a sentence you included only because you felt attacked? Revise that sentence if it does not serve your purpose."}</p>
-<p>{"For a message where you're not sure what the sender actually needs, see "}<a href="/resources/what-to-say-when-instructions-at-work-are-unclear">{"What to Say When Instructions at Work Are Unclear"}</a>{"."}</p>
+<p>{"For a message where you're not sure what the sender actually needs, see "}<Link href="/resources/what-to-say-when-instructions-at-work-are-unclear" prefetch={false}>{"What to Say When Instructions at Work Are Unclear"}</Link>{"."}</p>
       </div>
     </article>
   </div></main>;

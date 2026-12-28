@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import styles from "../resource.module.css";
 
@@ -15,7 +16,7 @@ export const metadata = {
 
 export default function FirstThoughtArticle() {
   return <main className={styles.shell}><div className={styles.wrap}>
-    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a><a href="/resources">Resources</a></nav>
+    <nav className={styles.nav} aria-label="Resources navigation"><Link href="/" prefetch={false}>Virtus AI</Link><Link href="/resources" prefetch={false}>Resources</Link></nav>
     <article>
       <header>
         <p className={styles.kicker}>Conversation practice</p>
@@ -39,7 +40,7 @@ export default function FirstThoughtArticle() {
         <section className={styles.cta}>
           <h2>Try it with your own situation</h2>
           <p>Think of a message that made you jump to a conclusion. Write down what the person said, what you assumed, and one question you could ask instead. If you have a conversation coming up, use that question to rehearse your opening.</p>
-          <p><a href="/">Try The First Thought exercise in Virtus AI</a>. Start with the “We need to talk” scenario, then choose “Try it with my situation” to practice your own response.</p>
+          <p><Link href="/" prefetch={false}>Try The First Thought exercise in Virtus AI</Link>. Start with the “We need to talk” scenario, then choose “Try it with my situation” to practice your own response.</p>
         </section>
       </div>
     </article>

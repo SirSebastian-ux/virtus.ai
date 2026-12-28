@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import styles from "../resource.module.css";
 
@@ -16,7 +17,7 @@ export const metadata = {
 
 export default function CoworkerExtraWorkArticle() {
   return <main className={styles.shell}><div className={styles.wrap}>
-    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a><a href="/resources">Resources</a></nav>
+    <nav className={styles.nav} aria-label="Resources navigation"><Link href="/" prefetch={false}>Virtus AI</Link><Link href="/resources" prefetch={false}>Resources</Link></nav>
     <article>
       <header>
         <p className={styles.kicker}>Workplace conversations</p>
@@ -42,12 +43,12 @@ export default function CoworkerExtraWorkArticle() {
 <h2>{"If the request is urgent"}</h2>
 <p>{"An urgent team need may genuinely require a change in priorities. If the new task will affect another commitment, don't quietly decide that the other work can wait. Bring the trade-off to the person who can authorize it."}</p>
 <blockquote><p>{"“This would mean moving my report to tomorrow. Let's check with our manager before I commit.”"}</p></blockquote>
-<p>{"For a more detailed approach, read "}<a href="/resources/how-to-ask-your-manager-which-task-comes-first">{"how to ask your manager which task comes first"}</a>{"."}</p>
+<p>{"For a more detailed approach, read "}<Link href="/resources/how-to-ask-your-manager-which-task-comes-first" prefetch={false}>{"how to ask your manager which task comes first"}</Link>{"."}</p>
 <h2>{"Try this 60-second practice"}</h2>
 <p>{"Think of an extra request you have received recently. Write down three things:"}</p>
 <ol><li>{"What was the person asking me to do?"}</li><li>{"What could I realistically offer without breaking another commitment?"}</li><li>{"What exact sentence would communicate my answer respectfully?"}</li></ol>
 <p>{"Read your sentence aloud. Does it sound clear? Does it make a promise you can actually keep?"}</p>
-<p>{"If you have already accepted more work than you can deliver, see "}<a href="/resources/how-to-ask-for-help-at-work-before-a-deadline-slips">{"how to ask for help before a deadline slips"}</a>{"."}</p>
+<p>{"If you have already accepted more work than you can deliver, see "}<Link href="/resources/how-to-ask-for-help-at-work-before-a-deadline-slips" prefetch={false}>{"how to ask for help before a deadline slips"}</Link>{"."}</p>
 <p>{"A useful response protects both the relationship and the work. You can care about your colleague without taking responsibility for every task."}</p>
       </div>
     </article>

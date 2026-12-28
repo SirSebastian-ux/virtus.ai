@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import styles from "../resource.module.css";
 
@@ -16,7 +17,7 @@ export const metadata = {
 
 export default function AskingForHelpArticle() {
   return <main className={styles.shell}><div className={styles.wrap}>
-    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a><a href="/resources">Resources</a></nav>
+    <nav className={styles.nav} aria-label="Resources navigation"><Link href="/" prefetch={false}>Virtus AI</Link><Link href="/resources" prefetch={false}>Resources</Link></nav>
     <article>
       <header>
         <p className={styles.kicker}>Workplace conversations</p>
@@ -37,7 +38,7 @@ export default function AskingForHelpArticle() {
         <p>{"That gives the person a choice without quietly guessing or missing the deadline."}</p>
         <h2>{"Try it in two minutes"}</h2>
         <p>{"Pick one task you’re stuck on. Write down: "}<strong>{"What’s due? What can’t I decide alone? What’s the latest time an answer would still help?"}</strong>{" Then say your request out loud once. If you can’t tell what the other person needs to answer, make the question smaller."}</p>
-        <p>{"If the real problem is that two tasks are both due at once, use Virtus AI’s guide on "}<a href="/resources/how-to-ask-your-manager-which-task-comes-first">{"asking your manager which task comes first"}</a>{"."}</p>
+        <p>{"If the real problem is that two tasks are both due at once, use Virtus AI’s guide on "}<Link href="/resources/how-to-ask-your-manager-which-task-comes-first" prefetch={false}>{"asking your manager which task comes first"}</Link>{"."}</p>
       </div>
     </article>
   </div></main>;

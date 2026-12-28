@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import styles from "../resource.module.css";
 
@@ -16,7 +17,7 @@ export const metadata = {
 
 export default function CoworkerJokeArticle() {
   return <main className={styles.shell}><div className={styles.wrap}>
-    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a><a href="/resources">Resources</a></nav>
+    <nav className={styles.nav} aria-label="Resources navigation"><Link href="/" prefetch={false}>Virtus AI</Link><Link href="/resources" prefetch={false}>Resources</Link></nav>
     <article>
       <header>
         <p className={styles.kicker}>Workplace conversations</p>
@@ -41,7 +42,7 @@ export default function CoworkerJokeArticle() {
 <p>{"Write down the words you remember, the date, and who was there. If it’s a pattern, the remark is sexual or discriminatory, or the person has power over your work and you’re worried about their response, consider speaking with a trusted manager or using your workplace’s reporting process. You don’t owe anyone a private confrontation first."}</p>
 <h2>{"Try this in one minute"}</h2>
 <p>{"Say two lines aloud: "}<strong>{"“Please don’t joke about ___”"}</strong>{" and "}<strong>{"“What the team needs to know is ___.”"}</strong>{" The first sets a boundary. The second lets you finish the work conversation. Decide whether you’d use both in the room or save the first for later."}</p>
-<p>{"If the remark cut you off mid-sentence, here’s "}<a href="/resources/what-to-say-when-youre-interrupted-in-a-meeting">{"what to say when you’re interrupted in a meeting"}</a>{"."}</p>
+<p>{"If the remark cut you off mid-sentence, here’s "}<Link href="/resources/what-to-say-when-youre-interrupted-in-a-meeting" prefetch={false}>{"what to say when you’re interrupted in a meeting"}</Link>{"."}</p>
       </div>
     </article>
   </div></main>;

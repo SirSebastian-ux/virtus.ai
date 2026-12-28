@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import styles from "../resource.module.css";
 
@@ -16,7 +17,7 @@ export const metadata = {
 
 export default function CoworkerFollowUpArticle() {
   return <main className={styles.shell}><div className={styles.wrap}>
-    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a><a href="/resources">Resources</a></nav>
+    <nav className={styles.nav} aria-label="Resources navigation"><Link href="/" prefetch={false}>Virtus AI</Link><Link href="/resources" prefetch={false}>Resources</Link></nav>
     <article>
       <header>
         <p className={styles.kicker}>Workplace conversations</p>
@@ -37,7 +38,7 @@ export default function CoworkerFollowUpArticle() {
 <blockquote><p>{"“I can finish the layout, but I’ll hold the file until it’s approved. If you’re unavailable, who can sign off before the printer’s cutoff?”"}</p></blockquote>
 <p>{"A deadline tells people when you need an answer. It doesn’t turn silence into permission."}</p>
 <h2>{"Change the channel when the deadline changes"}</h2>
-<p>{"If you still have time, a clear reply in the original thread may be enough. If the cutoff is close, send one short message in your team’s usual urgent channel: “Could you look at the handout decision before noon? The printer closes the job this afternoon.” If the decision is still blocked, flag it to whoever is responsible for delivery while they still have options. Here’s "}<a href="/resources/how-to-ask-for-help-at-work-before-a-deadline-slips">{"how to ask for help before a deadline slips"}</a>{"."}</p>
+<p>{"If you still have time, a clear reply in the original thread may be enough. If the cutoff is close, send one short message in your team’s usual urgent channel: “Could you look at the handout decision before noon? The printer closes the job this afternoon.” If the decision is still blocked, flag it to whoever is responsible for delivery while they still have options. Here’s "}<Link href="/resources/how-to-ask-for-help-at-work-before-a-deadline-slips" prefetch={false}>{"how to ask for help before a deadline slips"}</Link>{"."}</p>
 <h2>{"Try it in two minutes"}</h2>
 <p>{"Pick one message you’re waiting on. Write down "}<strong>{"the decision you need"}</strong>{", "}<strong>{"the time you need it"}</strong>{", and "}<strong>{"what you’re allowed to do if there’s no answer"}</strong>{". Now turn those into three short sentences. If you can’t fill in the last line, ask who can decide instead of guessing."}</p>
       </div>

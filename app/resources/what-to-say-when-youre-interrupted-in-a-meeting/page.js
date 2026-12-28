@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import styles from "../resource.module.css";
 
@@ -16,7 +17,7 @@ export const metadata = {
 
 export default function MeetingInterruptionArticle() {
   return <main className={styles.shell}><div className={styles.wrap}>
-    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a><a href="/resources">Resources</a></nav>
+    <nav className={styles.nav} aria-label="Resources navigation"><Link href="/" prefetch={false}>Virtus AI</Link><Link href="/resources" prefetch={false}>Resources</Link></nav>
     <article>
       <header>
         <p className={styles.kicker}>Workplace conversations</p>
@@ -36,7 +37,7 @@ export default function MeetingInterruptionArticle() {
         <p>{"If you’re comfortable raising it privately, name what you noticed and make a specific request: "}<strong>{"“In the last two planning meetings, we moved on before I finished explaining the risk. Next time, could you give me a moment to finish, then jump in?”"}</strong>{" If you’d rather not raise it directly, ask the meeting lead to bring you back in when your point gets cut short."}</p>
         <h2>{"A one-minute practice"}</h2>
         <p>{"Before your next meeting, write down one point you don’t want the room to miss. Put it in this form: "}<strong>{"“Before we decide on ____, I want to flag ____.”"}</strong>{" Say it out loud once. If you lose your place, you’ll have one sentence ready instead of trying to remember your whole explanation."}</p>
-        <p>{"If the conversation also includes feedback you don’t know how to act on, see "}<a href="/resources/how-to-respond-to-vague-feedback-at-work">{"How to Respond to Vague Feedback at Work"}</a>{"."}</p>
+        <p>{"If the conversation also includes feedback you don’t know how to act on, see "}<Link href="/resources/how-to-respond-to-vague-feedback-at-work" prefetch={false}>{"How to Respond to Vague Feedback at Work"}</Link>{"."}</p>
       </div>
     </article>
   </div></main>;

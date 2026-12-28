@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 const MAX_PHOTO_SIZE = 2 * 1024 * 1024;
@@ -91,7 +92,7 @@ export default function ProfilePhotoEditor() {
       <div className="mt-5 flex flex-wrap items-center gap-5">
         <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#e3bd79]/60 bg-[#051e1b]">
           {preview || url ? (
-            <img src={preview || url} alt="Profile photograph preview" className="h-full w-full object-cover" />
+            <Image unoptimized width={240} height={240} loading="eager" src={preview || url} alt="Profile photograph preview" className="h-full w-full object-cover" />
           ) : <span className="font-serif text-3xl text-[#f1cd8a]">V</span>}
         </div>
         <div className="min-w-0 flex-1 space-y-3">

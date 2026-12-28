@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import styles from "../resource.module.css";
 
@@ -16,7 +17,7 @@ export const metadata = {
 
 export default function SpeakSharplyToCoworkerArticle() {
   return <main className={styles.shell}><div className={styles.wrap}>
-    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a><a href="/resources">Resources</a></nav>
+    <nav className={styles.nav} aria-label="Resources navigation"><Link href="/" prefetch={false}>Virtus AI</Link><Link href="/resources" prefetch={false}>Resources</Link></nav>
     <article>
       <header>
         <p className={styles.kicker}>Workplace conversations</p>
@@ -39,7 +40,7 @@ export default function SpeakSharplyToCoworkerArticle() {
 <p>{"Notice what happened just before you reacted. Were you rushing? Did you assume Sam wasn't listening? Was your frustration with something else affecting how you spoke?"}</p>
 <p>{"Choose one action you can practice instead of making a broad promise to be more patient."}</p>
 <blockquote><p>{"“Next time I feel rushed, I'll ask for a minute to finish what I'm doing rather than responding impatiently.”"}</p></blockquote>
-<p>{"If a message is what triggered your reaction, try "}<a href="/resources/what-to-say-when-you-receive-a-frustrating-work-email">{"what to say when you receive a frustrating work email"}</a>{" before responding."}</p>
+<p>{"If a message is what triggered your reaction, try "}<Link href="/resources/what-to-say-when-you-receive-a-frustrating-work-email" prefetch={false}>{"what to say when you receive a frustrating work email"}</Link>{" before responding."}</p>
 <h2>{"Try this two-minute practice"}</h2>
 <p>{"Think of a recent moment when your tone was sharper than you intended. Complete these three sentences:"}</p>
 <ol><li>{"What I actually said or did was ___ ."}</li><li>{"The conversation would have been better if I had ___ ."}</li><li>{"Next time I notice ___ , I will ___ ."}</li></ol>

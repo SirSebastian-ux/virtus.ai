@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase-browser";
@@ -59,7 +60,7 @@ export default function ForgotPasswordPage() {
   return (
     <main className="virtus-interior min-h-screen flex items-center justify-center px-5 py-12">
       <div className="virtus-interior-panel w-full max-w-[480px] rounded-[2rem] p-7 sm:p-10">
-        <div className="mb-6 flex flex-col items-center gap-2 border-b border-[#d8bd85]/15 pb-6"><img src="/virtus-aurum-emblem.svg" alt="Virtus AI shield" width="78" height="78" className="h-[78px] w-[78px]" /><p className="virtus-interior-brand-name font-serif text-2xl tracking-wider text-[#e8c985]">Virtus <span className="text-[#8ad5e6]">AI</span></p><p className="text-[10px] uppercase tracking-[0.2em] text-[#d8bd85]">By Enhanced Wellness Solutions</p></div>
+        <div className="mb-6 flex flex-col items-center gap-2 border-b border-[#d8bd85]/15 pb-6"><Image unoptimized loading="eager" src="/virtus-aurum-emblem.svg" alt="Virtus AI shield" width="78" height="78" className="h-[78px] w-[78px]" /><p className="virtus-interior-brand-name font-serif text-2xl tracking-wider text-[#e8c985]">Virtus <span className="text-[#8ad5e6]">AI</span></p><p className="text-[10px] uppercase tracking-[0.2em] text-[#d8bd85]">By Enhanced Wellness Solutions</p></div>
 
         <h1 className="mt-3 text-3xl font-semibold virtus-theme-title">
           Reset password

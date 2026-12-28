@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import styles from "../resource.module.css";
 
@@ -16,7 +17,7 @@ export const metadata = {
 
 export default function ChangeYourMindArticle() {
   return <main className={styles.shell}><div className={styles.wrap}>
-    <nav className={styles.nav} aria-label="Resources navigation"><a href="/">Virtus AI</a><a href="/resources">Resources</a></nav>
+    <nav className={styles.nav} aria-label="Resources navigation"><Link href="/" prefetch={false}>Virtus AI</Link><Link href="/resources" prefetch={false}>Resources</Link></nav>
     <article>
       <header>
         <p className={styles.kicker}>Workplace conversations</p>
@@ -39,7 +40,7 @@ export default function ChangeYourMindArticle() {
 <p>{"Take a real decision you might revisit. Write three short lines:"}</p>
 <ol><li><strong>{"What I said before:"}</strong>{" “I recommended ___ because ___.”"}</li><li><strong>{"What I see now:"}</strong>{" “I learned ___” or “I overlooked ___.”"}</li><li><strong>{"What changes next:"}</strong>{" “Please ___ by ___; ___ stays the same.”"}</li></ol>
 <p>{"Read it aloud. Would a teammate know whether to keep going, pause, or do something differently? If not, revise the third line before you send it."}</p>
-<p>{"If your revised plan comes from a request you didn’t fully understand, see "}<a href="/resources/what-to-say-when-instructions-at-work-are-unclear">{"What to Say When Instructions at Work Are Unclear"}</a>{"."}</p>
+<p>{"If your revised plan comes from a request you didn’t fully understand, see "}<Link href="/resources/what-to-say-when-instructions-at-work-are-unclear" prefetch={false}>{"What to Say When Instructions at Work Are Unclear"}</Link>{"."}</p>
       </div>
     </article>
   </div></main>;
