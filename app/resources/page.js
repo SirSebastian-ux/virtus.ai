@@ -13,6 +13,21 @@ export default function ResourcesPage() {
     <nav className={styles.nav} aria-label="Resources navigation"><Link href="/">Virtus AI</Link></nav>
     <p className={styles.kicker}>Virtus AI</p>
     <h1 className={styles.title}>Resources</h1>
+    <a className={styles.card} href="/resources/what-to-say-after-you-speak-sharply-to-a-coworker" style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>{"What to Say After You Speak Sharply to a Coworker"}</strong>
+      Learn how to apologize after speaking sharply at work, reopen a difficult conversation, and practice a more respectful response next time.
+    </a>
+    <a className={styles.card} href="/resources/what-to-say-when-someone-corrects-you-in-a-meeting" style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>{"What to Say When Someone Corrects You in a Meeting"}</strong>
+      Learn how to respond to a public correction at work, check the facts, admit mistakes, and stay professional without becoming defensive.
+    </a>
+    <a className={styles.card} href="/resources/what-to-say-when-a-coworker-asks-you-to-take-on-extra-work" style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>{"What to Say When a Coworker Asks You to Take On Extra Work"}</strong>
+      Learn how to respond when a coworker asks for extra work, offer help within your limits, and protect existing commitments.
+    </a>
     <a className={styles.card} href="/resources/what-to-say-when-you-receive-a-frustrating-work-email" style={{marginBottom:16}}>
       <span>Workplace conversations</span>
       <strong>{"What to Say When You Receive a Frustrating Work Email"}</strong>
