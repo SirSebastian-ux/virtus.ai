@@ -2,16 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const MAX_PHOTO_SIZE = 2 * 1024 * 1024;
-const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+import { prepareProfilePhoto } from "@/lib/virtus-profile-photo.mjs";
 
 export default function ProfilePhotoEditor() {
   const inputRef = useRef(null);
   const previewRef = useRef("");
+  const selectionRef = useRef(0);
   const [url, setUrl] = useState("");
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [busy, setBusy] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const [resized, setResized] = useState(false);
   const [message, setMessage] = useState("");
   const [problem, setProblem] = useState("");
 
@@ -26,38 +28,45 @@ export default function ProfilePhotoEditor() {
       .catch(() => {});
     return () => {
       mounted = false;
+      selectionRef.current += 1;
       if (previewRef.current) URL.revokeObjectURL(previewRef.current);
     };
   }, []);
 
-  function selectPhoto(event) {
-    const selected = event.target.files?.[0] || null;
+  async function selectPhoto(event) {
+    const input = event.target;
+    const selected = input.files?.[0] || null;
+    const selection = ++selectionRef.current;
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
     previewRef.current = "";
     setPreview("");
     setProblem("");
     setMessage("");
     setFile(null);
+    setResized(false);
+    setPreparing(Boolean(selected));
     if (!selected) return;
-    if (!PHOTO_TYPES.includes(selected.type)) {
-      setProblem("Choose a JPEG, PNG or WebP photograph.");
-      event.target.value = "";
-      return;
+
+    try {
+      const prepared = await prepareProfilePhoto(selected);
+      if (selection !== selectionRef.current) return;
+      const localPreview = URL.createObjectURL(prepared);
+      previewRef.current = localPreview;
+      setPreview(localPreview);
+      setFile(prepared);
+      setResized(prepared !== selected);
+    } catch (error) {
+      if (selection !== selectionRef.current) return;
+      setProblem(error.message || "This photograph could not be prepared. Choose another image.");
+      input.value = "";
+    } finally {
+      if (selection === selectionRef.current) setPreparing(false);
     }
-    if (selected.size < 100 || selected.size > MAX_PHOTO_SIZE) {
-      setProblem("The photograph must be less than 2 MB.");
-      event.target.value = "";
-      return;
-    }
-    const localPreview = URL.createObjectURL(selected);
-    previewRef.current = localPreview;
-    setPreview(localPreview);
-    setFile(selected);
   }
 
   async function upload(event) {
     event.preventDefault();
-    if (!file || busy) return;
+    if (!file || busy || preparing) return;
     setBusy(true);
     setProblem("");
     setMessage("");
@@ -69,6 +78,7 @@ export default function ProfilePhotoEditor() {
       if (!response.ok || !data.success) throw new Error(data.error || "Photo could not be saved.");
       setUrl(data.url || "");
       setFile(null);
+      setResized(false);
       setPreview("");
       if (previewRef.current) URL.revokeObjectURL(previewRef.current);
       previewRef.current = "";
@@ -86,7 +96,7 @@ export default function ProfilePhotoEditor() {
     <form onSubmit={upload} className="virtus-profile-photo-card rounded-2xl border border-[#d8bd85]/30 bg-[#102b28] p-5">
       <h3 className="text-lg font-semibold text-[#f7edda]">Profile photo (optional)</h3>
       <p className="mt-2 text-sm leading-6 text-[#bdd2c9]">
-        You can use Virtus without a photo. If you choose to add one, use JPEG, PNG or WebP up to 2 MB.
+        You can use Virtus without a photo. If you choose to add one, choose a JPEG, PNG or WebP up to 25 MB. Large photos are automatically resized on your device.
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-5">
         <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#e3bd79]/60 bg-[#051e1b]">
@@ -95,17 +105,17 @@ export default function ProfilePhotoEditor() {
           ) : <span className="font-serif text-3xl text-[#f1cd8a]">V</span>}
         </div>
         <div className="min-w-0 flex-1 space-y-3">
-          <input ref={inputRef} id="virtus-profile-photo-file" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectPhoto} className="sr-only" aria-describedby="virtus-photo-help" />
+          <input ref={inputRef} id="virtus-profile-photo-file" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectPhoto} disabled={busy} className="sr-only" aria-describedby="virtus-photo-help" />
           <div className="flex flex-wrap gap-3">
             <label htmlFor="virtus-profile-photo-file" className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-[#e3bd79]/60 bg-[#0d4537] px-5 py-2 font-medium text-[#f3d49b] transition hover:bg-[#14604b]">
               {url || file ? "Choose another photo" : "Choose photograph"}
             </label>
-            <button type="submit" disabled={!file || busy} className="virtus-gold-button min-h-11 rounded-xl px-5 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-45">
-              {busy ? "Uploading…" : "Save photograph"}
+            <button type="submit" disabled={!file || busy || preparing} className="virtus-gold-button min-h-11 rounded-xl px-5 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-45">
+              {busy ? "Uploading…" : preparing ? "Preparing photograph…" : "Save photograph"}
             </button>
           </div>
           <p id="virtus-photo-help" className="break-words text-xs text-[#b8cbc5]">
-            {file ? `Selected: ${file.name} — ready to save` : "Choose a photograph first, then select Save photograph."}
+            {preparing ? "Preparing your photograph privately on your device…" : file ? (resized ? "Photograph resized and ready to save." : `Selected: ${file.name} — ready to save`) : "Choose a photograph first, then select Save photograph."}
           </p>
         </div>
       </div>
