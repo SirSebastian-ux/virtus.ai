@@ -13,6 +13,11 @@ export default function ResourcesPage() {
     <nav className={styles.nav} aria-label="Resources navigation"><Link href="/">Virtus AI</Link></nav>
     <p className={styles.kicker}>Virtus AI</p>
     <h1 className={styles.title}>Resources</h1>
+    <a className={styles.card} href="/resources/how-to-disagree-with-your-manager-respectfully" style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>How to Disagree With Your Manager Respectfully</strong>
+      Learn how to express disagreement at work with practical phrases, a fictional example and a two-minute reflection exercise.
+    </a>
     <a className={styles.card} href="/resources/what-to-say-after-you-speak-sharply-to-a-coworker" style={{marginBottom:16}}>
       <span>Workplace conversations</span>
       <strong>{"What to Say After You Speak Sharply to a Coworker"}</strong>

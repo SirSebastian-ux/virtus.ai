@@ -6,7 +6,7 @@ export default function sitemap() {
   return [
     ["/", "2026-12-22"],
     ["/install", "2026-11-05"],
-    ["/resources", "2026-12-27"],
+    ["/resources", "2026-12-30"],
     ["/resources/how-to-respond-to-we-need-to-talk", "2026-12-10"],
     ["/resources/how-to-ask-your-manager-which-task-comes-first", "2026-12-14"],
     ["/resources/how-to-respond-to-vague-feedback-at-work", "2026-12-15"],
@@ -22,6 +22,7 @@ export default function sitemap() {
     ["/resources/what-to-say-when-a-coworker-asks-you-to-take-on-extra-work", "2026-12-25"],
     ["/resources/what-to-say-when-someone-corrects-you-in-a-meeting", "2026-12-26"],
     ["/resources/what-to-say-after-you-speak-sharply-to-a-coworker", "2026-12-27"],
+    ["/resources/how-to-disagree-with-your-manager-respectfully", "2026-12-30"],
     ["/organizations", "2026-11-08"],
     ["/pricing", "2026-11-05"],
     ["/privacy", "2026-11-01"],
