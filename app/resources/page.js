@@ -18,6 +18,16 @@ export default function ResourcesPage() {
       <strong>How to Disagree With Your Manager Respectfully</strong>
       Learn how to express disagreement at work with practical phrases, a fictional example and a two-minute reflection exercise.
     </a>
+    <Link className={styles.card} href={"/resources/what-to-say-when-someone-disagrees-with-your-idea-at-work"} prefetch={false} style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>{"What to Say When Someone Disagrees With Your Idea at Work"}</strong>
+      Learn how to respond to disagreement at work, separate feedback from assumptions, ask clarifying questions, and choose a constructive next step.
+    </Link>
+    <Link prefetch={false} className={styles.card} href="/resources/what-to-say-when-you-realize-you-made-a-mistake-at-work" style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>{"What to Say When You Realize You Made a Mistake at Work"}</strong>
+      Learn how to tell your manager about a work mistake, communicate what you know, ask for help, and follow through with a clear update.
+    </Link>
     <a className={styles.card} href="/resources/what-to-say-after-you-speak-sharply-to-a-coworker" style={{marginBottom:16}}>
       <span>Workplace conversations</span>
       <strong>{"What to Say After You Speak Sharply to a Coworker"}</strong>

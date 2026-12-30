@@ -22,6 +22,8 @@ export default function sitemap() {
     ["/resources/what-to-say-when-a-coworker-asks-you-to-take-on-extra-work", "2026-12-25"],
     ["/resources/what-to-say-when-someone-corrects-you-in-a-meeting", "2026-12-26"],
     ["/resources/what-to-say-after-you-speak-sharply-to-a-coworker", "2026-12-27"],
+    ["/resources/what-to-say-when-you-realize-you-made-a-mistake-at-work", "2026-12-30"],
+    ["/resources/what-to-say-when-someone-disagrees-with-your-idea-at-work", "2026-12-30"],
     ["/resources/how-to-disagree-with-your-manager-respectfully", "2026-12-30"],
     ["/organizations", "2026-11-08"],
     ["/pricing", "2026-11-05"],
