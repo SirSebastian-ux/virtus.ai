@@ -13,6 +13,11 @@ export default function ResourcesPage() {
     <nav className={styles.nav} aria-label="Resources navigation"><Link href="/">Virtus AI</Link></nav>
     <p className={styles.kicker}>Virtus AI</p>
     <h1 className={styles.title}>Resources</h1>
+    <Link className={styles.card} href="/resources/what-to-say-when-a-coworker-keeps-venting" prefetch={false} style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>What to Say When a Coworker Keeps Venting to You</strong>
+      Learn to respond kindly to a coworker’s repeated venting, protect your time, and practice clear boundaries without dismissing their concerns.
+    </Link>
     <a className={styles.card} href="/resources/how-to-disagree-with-your-manager-respectfully" style={{marginBottom:16}}>
       <span>Workplace conversations</span>
       <strong>How to Disagree With Your Manager Respectfully</strong>
