@@ -53,6 +53,8 @@ const [loading, setLoading] = useState(false);
   const [accountAccess, setAccountAccess] = useState(null);
   const [guestAccess, setGuestAccess] = useState(null);
 const abortControllerRef = useRef(null);
+// A user action takes precedence over a pending startup history request.
+const conversationInteractedRef = useRef(false);
 const [editingIndex, setEditingIndex] = useState(null);
 const [editingText, setEditingText] = useState("");
 const [copiedIndex, setCopiedIndex] = useState(null);
@@ -2511,6 +2513,7 @@ const handleCaptureMicrophoneClick = async () => {
 
   async function openGuidedPracticeChat(item) {
     if (!item?.id) return;
+    conversationInteractedRef.current = true;
 
     abortControllerRef.current?.abort();
     stopVirtusVoice();
@@ -3754,7 +3757,7 @@ function getPlanCapabilityCard(plan) {
 
     const savedChatId = getGuestSidebarChatId(
       existingGuestId ? normalizedGuestAccess?.plan : null,
-      existingGuestId ? localStorage.getItem("virtus_chat_id") || crypto.randomUUID() : crypto.randomUUID()
+      localStorage.getItem("virtus_chat_id") || crypto.randomUUID()
     );
 
     localStorage.setItem("virtus_chat_id", savedChatId);
@@ -3765,6 +3768,10 @@ function getPlanCapabilityCard(plan) {
     let mounted = true;
 
         async function loadAuthAndSidebar() {
+      const initialChatId = localStorage.getItem("virtus_chat_id");
+      const canRestoreConversation = () =>
+        mounted && !conversationInteractedRef.current &&
+        localStorage.getItem("virtus_chat_id") === initialChatId;
       try {
         const authRes = await fetch("/api/auth/me", { cache: "no-store" });
         let authData = await authRes.json();
@@ -3794,6 +3801,28 @@ setAccountAccess(authData.access || null);
               title: item.title || "New chat",
             }))
           );
+
+          // Restore the exact active regular chat, never another account's or
+          // an explicitly fresh chat ID. The server also checks chat ownership.
+          if (sessionsRes.ok && initialChatId &&
+              sessionsData.sessions?.some((item) => item.id === initialChatId) &&
+              canRestoreConversation()) {
+            try {
+              const conversationRes = await fetch("/api/conversations", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ chatId: initialChatId }),
+                cache: "no-store",
+              });
+              const data = await conversationRes.json();
+              if (conversationRes.ok && Array.isArray(data.conversation) && canRestoreConversation()) {
+                setConversation(data.conversation);
+                setActiveChatId(initialChatId);
+              }
+            } catch {
+              // Keep the saved ID available for a retry from Recent Conversations.
+            }
+          }
                                        } else {
           const existingGuestId = localStorage.getItem("virtus_guest_id");
           setShowPlanOverlay(false);
@@ -3825,6 +3854,11 @@ setAccountAccess(authData.access || null);
             const guestConversationsData = await guestConversationsRes.json();
 
             if (!mounted) return;
+
+            if (guestConversationsRes.ok && Array.isArray(guestConversationsData.conversation) && canRestoreConversation()) {
+              setConversation(guestConversationsData.conversation);
+              setActiveChatId(fallbackChatId);
+            }
 
             if (guestConversationsData.access) {
               localStorage.setItem(
@@ -3936,6 +3970,7 @@ setAccountAccess(authData.access || null);
       if (!Array.isArray(history)) return;
       const imported = history.filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string").slice(-14).map((m) => ({role:m.role,text:m.content.slice(0,4000)}));
       if (!imported.length) return;
+      conversationInteractedRef.current = true;
       sessionStorage.setItem("virtus_ews_handoff", "true");
       queueMicrotask(() => {
         setConversation(imported);
@@ -4558,6 +4593,7 @@ async function sendMessage(overrideMessage = null, overridePracticeMode = null, 
       : "";
 
   if (!messageToSend.trim() && activeFiles.length === 0 && !guestPastedImage) return;
+  conversationInteractedRef.current = true;
   stopVirtusVoice();
 
   setEditingIndex(null);
@@ -5441,6 +5477,7 @@ const renderAssistantActions = (item, index) => {
 
 
   function openLuxuryHome() {
+    conversationInteractedRef.current = true;
     setDismissedFloatingSuggestions(false);
     setLuxuryLibraryOpen(false);
     if (loading) {
@@ -5918,6 +5955,7 @@ return (
                       <button
                         type="button"
                         onClick={async () => {
+                        conversationInteractedRef.current = true;
                         const guestId =
                           localStorage.getItem("virtus_guest_id") ||
                           crypto.randomUUID();
@@ -6433,6 +6471,7 @@ if (data.conversation) {
                       key={chat.id}
                       type="button"
                       onClick={async () => {
+                        conversationInteractedRef.current = true;
                         const guestId =
                           localStorage.getItem("virtus_guest_id") ||
                           crypto.randomUUID();
