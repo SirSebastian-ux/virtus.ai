@@ -13,6 +13,11 @@ export default function ResourcesPage() {
     <nav className={styles.nav} aria-label="Resources navigation"><Link href="/">Virtus AI</Link></nav>
     <p className={styles.kicker}>Virtus AI</p>
     <h1 className={styles.title}>Resources</h1>
+    <Link className={styles.card} href="/resources/what-to-say-when-a-meeting-ends-without-a-clear-decision" prefetch={false} style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>What to Say When a Meeting Ends Without a Clear Decision</strong>
+      Clarify an unresolved meeting decision without inventing agreement. Try three practical phrases and a two-minute reflection exercise.
+    </Link>
     <Link className={styles.card} href="/resources/what-to-say-when-a-coworker-keeps-venting" prefetch={false} style={{marginBottom:16}}>
       <span>Workplace conversations</span>
       <strong>What to Say When a Coworker Keeps Venting to You</strong>
