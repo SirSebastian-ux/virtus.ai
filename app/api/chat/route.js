@@ -1649,12 +1649,32 @@ if (!activeProjectId && normalizedProjectMessage.includes("this project")) {
         .maybeSingle();
 
 if (!existingChatSession && !userId.startsWith("guest-")) {
-  await supabase.from("chat_sessions").insert({
+  const { error: sessionInsertError } = await supabase.from("chat_sessions").insert({
     id: effectiveChatId,
     user_id: userId,
     title: resolvedSessionTitle,
     hidden_from_sidebar: activeProjectId ? true : shouldHideFromSidebar,
   });
+  if (sessionInsertError) {
+    if (sessionInsertError.code === "23505") {
+      // Concurrent requests may have created this account's chat in the meantime.
+      // Do not use an ID that belongs to another account or has no verified owner.
+      const { data: ownedSession, error: ownershipError } = await supabase
+        .from("chat_sessions")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("id", effectiveChatId)
+        .maybeSingle();
+      if (ownershipError) {
+        return Response.json({ error: "Could not verify this chat. Please try again." }, { status: 503 });
+      }
+      if (!ownedSession) {
+        return Response.json({ error: "This chat is unavailable. Please start a new chat." }, { status: 409 });
+      }
+    } else {
+      return Response.json({ error: "Could not open this chat. Please try again." }, { status: 503 });
+    }
+  }
 } else if (
   existingChatSession &&
   !userId.startsWith("guest-") &&

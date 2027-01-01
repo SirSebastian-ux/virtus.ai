@@ -24,6 +24,8 @@ export default function LogoutButton() {
       localStorage.removeItem("virtus_guest_id");
       localStorage.removeItem("virtus_trial_used");
       localStorage.removeItem("virtus_chat_id");
+      localStorage.removeItem("virtus_chat_owner_id");
+      localStorage.removeItem("virtus_fresh_chat_owner");
       localStorage.removeItem("virtus_active_project_id");
       localStorage.removeItem("virtus_active_project_chat_id");
 

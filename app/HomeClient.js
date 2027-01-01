@@ -55,6 +55,7 @@ const [loading, setLoading] = useState(false);
 const abortControllerRef = useRef(null);
 // A user action takes precedence over a pending startup history request.
 const conversationInteractedRef = useRef(false);
+const chatResumeValidatedRef = useRef(false);
 const [editingIndex, setEditingIndex] = useState(null);
 const [editingText, setEditingText] = useState("");
 const [copiedIndex, setCopiedIndex] = useState(null);
@@ -3768,6 +3769,7 @@ function getPlanCapabilityCard(plan) {
     let mounted = true;
 
         async function loadAuthAndSidebar() {
+      chatResumeValidatedRef.current = false;
       const initialChatId = localStorage.getItem("virtus_chat_id");
       const canRestoreConversation = () =>
         mounted && !conversationInteractedRef.current &&
@@ -3802,11 +3804,27 @@ setAccountAccess(authData.access || null);
             }))
           );
 
-          // Restore the exact active regular chat, never another account's or
-          // an explicitly fresh chat ID. The server also checks chat ownership.
-          if (sessionsRes.ok && initialChatId &&
-              sessionsData.sessions?.some((item) => item.id === initialChatId) &&
-              canRestoreConversation()) {
+          // Only use a saved ID after verifying it belongs to this account,
+          // or recognizing a fresh draft explicitly created for this account.
+          const accountId = authData.user?.id;
+          const ownsSavedChat = Boolean(initialChatId && sessionsData.sessions?.some((item) => item.id === initialChatId));
+          const ownsFreshDraft = Boolean(accountId && initialChatId &&
+            localStorage.getItem("virtus_fresh_chat_owner") === `${accountId}:${initialChatId}`);
+          if (sessionsRes.ok && canRestoreConversation()) {
+            if (!ownsSavedChat && !ownsFreshDraft) {
+              const freshChatId = crypto.randomUUID();
+              localStorage.setItem("virtus_chat_id", freshChatId);
+              if (accountId) localStorage.setItem("virtus_fresh_chat_owner", `${accountId}:${freshChatId}`);
+              setActiveChatId(freshChatId);
+              setConversation([]);
+            }
+            if (ownsSavedChat) localStorage.removeItem("virtus_fresh_chat_owner");
+            if (accountId) localStorage.setItem("virtus_chat_owner_id", accountId);
+            chatResumeValidatedRef.current = true;
+          }
+
+          // The server also checks chat ownership when retrieving the transcript.
+          if (sessionsRes.ok && ownsSavedChat && canRestoreConversation()) {
             try {
               const conversationRes = await fetch("/api/conversations", {
                 method: "POST",
@@ -3831,10 +3849,20 @@ setAccountAccess(authData.access || null);
 
           localStorage.setItem("virtus_guest_id", guestId);
 
-          const fallbackChatId =
-            localStorage.getItem("virtus_chat_id") || crypto.randomUUID();
+          const leavingAccount = Boolean(localStorage.getItem("virtus_chat_owner_id"));
+          const resetAccountTarget = leavingAccount && canRestoreConversation();
+          const fallbackChatId = resetAccountTarget
+            ? crypto.randomUUID()
+            : localStorage.getItem("virtus_chat_id") || crypto.randomUUID();
 
+          if (resetAccountTarget) {
+            setConversation([]);
+            setActiveChatId(fallbackChatId);
+          }
+          localStorage.removeItem("virtus_chat_owner_id");
+          localStorage.removeItem("virtus_fresh_chat_owner");
           localStorage.setItem("virtus_chat_id", fallbackChatId);
+          chatResumeValidatedRef.current = true;
 
           const storedGuestAccess = getStoredGuestAccess();
           setGuestAccess(normalizeGuestAccess(storedGuestAccess));
@@ -4039,6 +4067,9 @@ textarea.style.overflowY = textarea.scrollHeight > 176 ? "auto" : "hidden";
       return;
     }
 
+    conversationInteractedRef.current = true;
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
     setIsAuthenticated(false);
     setCurrentUser(null);
     setAccountAccess(null);
@@ -4054,9 +4085,9 @@ textarea.style.overflowY = textarea.scrollHeight > 176 ? "auto" : "hidden";
 
     localStorage.setItem("virtus_guest_id", guestId);
 
-    const nextGuestChatId =
-      localStorage.getItem("virtus_chat_id") || crypto.randomUUID();
-
+    const nextGuestChatId = crypto.randomUUID();
+    localStorage.removeItem("virtus_chat_owner_id");
+    localStorage.removeItem("virtus_fresh_chat_owner");
     localStorage.setItem("virtus_chat_id", nextGuestChatId);
     setActiveChatId(nextGuestChatId);
 
@@ -4593,7 +4624,9 @@ async function sendMessage(overrideMessage = null, overridePracticeMode = null, 
       : "";
 
   if (!messageToSend.trim() && activeFiles.length === 0 && !guestPastedImage) return;
+  const shouldStartSafeChat = !chatResumeValidatedRef.current && !conversationInteractedRef.current;
   conversationInteractedRef.current = true;
+  localStorage.removeItem("virtus_fresh_chat_owner");
   stopVirtusVoice();
 
   setEditingIndex(null);
@@ -4602,16 +4635,16 @@ async function sendMessage(overrideMessage = null, overridePracticeMode = null, 
     !forceNoProject && !!activeProject?.id && projectHomeOpen;
   const chatIdForRequest = isStartingNewProjectChat
     ? crypto.randomUUID()
-    : explicitChatId || (shouldStartFreshChat ? crypto.randomUUID() : activeChatId);
+    : explicitChatId || (shouldStartFreshChat || shouldStartSafeChat ? crypto.randomUUID() : activeChatId);
 
-  if (isStartingNewProjectChat || shouldStartFreshChat || explicitChatId) {
+  if (isStartingNewProjectChat || shouldStartFreshChat || shouldStartSafeChat || explicitChatId) {
     localStorage.setItem("virtus_chat_id", chatIdForRequest);
     setActiveChatId(chatIdForRequest);
     setProjectHomeOpen(false);
   }
 
   setConversation((prev) => {
-    const cleaned = isStartingNewProjectChat || shouldStartFreshChat ? [] : [...prev];
+    const cleaned = isStartingNewProjectChat || shouldStartFreshChat || shouldStartSafeChat ? [] : [...prev];
 
     while (
       cleaned.length > 0 &&
@@ -5488,6 +5521,12 @@ const renderAssistantActions = (item, index) => {
     stopVirtusVoice();
     const newChatId = getGuestSidebarChatId(guestAccess?.plan, crypto.randomUUID());
     localStorage.setItem("virtus_chat_id", newChatId);
+    if (isAuthenticated && currentUser?.id) {
+      localStorage.setItem("virtus_fresh_chat_owner", `${currentUser.id}:${newChatId}`);
+      localStorage.setItem("virtus_chat_owner_id", currentUser.id);
+    } else {
+      localStorage.removeItem("virtus_fresh_chat_owner");
+    }
     setActiveChatId(newChatId);
     setActiveProject(null);
     setProjectHomeOpen(false);
