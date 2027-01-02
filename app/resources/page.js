@@ -13,6 +13,11 @@ export default function ResourcesPage() {
     <nav className={styles.nav} aria-label="Resources navigation"><Link href="/">Virtus AI</Link></nav>
     <p className={styles.kicker}>Virtus AI</p>
     <h1 className={styles.title}>Resources</h1>
+    <Link className={styles.card} href="/resources/what-to-say-when-youre-left-out-of-a-meeting-at-work" prefetch={false} style={{marginBottom:16}}>
+      <span>Workplace conversations</span>
+      <strong>What to Say When You&apos;re Left Out of a Meeting at Work</strong>
+      Learn how to ask for missing meeting decisions, clarify whether you need to attend, and address repeated exclusion without assuming motives.
+    </Link>
     <Link className={styles.card} href="/resources/what-to-say-when-a-meeting-ends-without-a-clear-decision" prefetch={false} style={{marginBottom:16}}>
       <span>Workplace conversations</span>
       <strong>What to Say When a Meeting Ends Without a Clear Decision</strong>
